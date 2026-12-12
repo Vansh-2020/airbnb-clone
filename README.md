@@ -4,7 +4,7 @@ Wanderstay is a website like Airbnb. Guests can find and book places to stay. Ho
 
 | | |
 |---|---|
-| **Live demo** | https://wanderstay-web.onrender.com |
+| **Live demo** | https://wanderstay.in |
 | **API** | https://wanderstay-api.onrender.com |
 | **Stack** | Next.js 16 (TypeScript, App Router, Tailwind CSS 4) · Django 6 + Django REST Framework · SQLite |
 
