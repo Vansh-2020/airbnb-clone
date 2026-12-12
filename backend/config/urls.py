@@ -9,7 +9,25 @@ def health(_request):
     return JsonResponse({"status": "ok"})
 
 
+def api_root(request):
+    """Landing response for the bare API domain, so visiting it isn't a 404."""
+    base = request.build_absolute_uri("/api/")
+    return JsonResponse({
+        "name": "Wanderstay API",
+        "docs": "See README.md in the repository for the full API overview.",
+        "endpoints": {
+            "health": f"{base}health/",
+            "listings": f"{base}listings/",
+            "categories": f"{base}categories/",
+            "amenities": f"{base}amenities/",
+            "demo_users": f"{base}auth/users/",
+        },
+    })
+
+
 urlpatterns = [
+    path("", api_root),
+    path("api/", api_root),
     path("admin/", admin.site.urls),
     path("api/health/", health),
     path("api/auth/", include("accounts.urls")),
