@@ -1,17 +1,28 @@
 # Wanderstay — Airbnb clone (SDE Fullstack Assignment)
 
-A full-stack holiday-rental marketplace that recreates the Airbnb web experience: browse and search stays, filter,
-view a listing, book dates with real availability checks, manage trips and wishlists, and — as a host — create, edit
-and delete listings from a host dashboard.
+Wanderstay is a website like Airbnb. Guests can find and book places to stay. Hosts can add and manage their own places.
 
 | | |
 |---|---|
-| **Live demo** | `https://<your-frontend>.onrender.com` _(add after deploying)_ |
-| **API** | `https://<your-api>.onrender.com/api/` |
+| **Live demo** | https://wanderstay-web.onrender.com |
+| **API** | https://wanderstay-api.onrender.com |
 | **Stack** | Next.js 16 (TypeScript, App Router, Tailwind CSS 4) · Django 6 + Django REST Framework · SQLite |
 
-> **Demo login:** authentication is mocked (allowed by the brief). Click the profile menu → **Log in** and pick an
-> account: **Arjun** or **Isha** (guests) or **Priya** or **Kabir** (hosts; Priya is a Superhost).
+> **Please note:** the app runs on Render's free plan. If it has been idle, the first load can take about a minute
+> while the server wakes up. New bookings, listings and uploaded photos are reset when the server restarts.
+
+## Try it in two minutes
+
+Sign-in is mocked (allowed by the brief). Open the profile menu → **Log in** and pick an account:
+**Arjun** or **Isha** (guests), **Priya** or **Kabir** (hosts; Priya is a Superhost).
+
+1. **Search:** pick a location, dates and guests, then try the category row and **Filters**.
+2. **Book** (as Arjun): open a stay, choose dates, confirm the mock checkout and check **My Trips**.
+3. **Overlap check:** try to book the same dates again. It is refused.
+4. **Host** (as Priya): open the host dashboard, then create, edit and delete a listing.
+5. **Near me:** click **Near me** and allow location access to see the closest stays first.
+
+For a walkthrough of how the main flows work in code, see [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md).
 
 ---
 
@@ -30,35 +41,28 @@ and delete listings from a host dashboard.
 
 ## Features
 
-### Core (must have)
-| Brief requirement | Where it lives |
-|---|---|
-| **Home & search** — grid of cards (photo carousel, title, location, price, rating), search bar (location + dates + guests), category row, filters (price range with histogram, type of place, rooms & beds, property type, amenities, Superhost), infinite scroll | `/` · `components/explore/*`, `components/search/*` |
-| **Listing detail** — photo mosaic + full-screen photo tour, description, amenities (grouped modal), host card, availability calendar with booked nights struck through, price breakdown, reviews with category scores, location map | `/rooms/[id]` · `components/listing/*` |
-| **Booking flow** — date/guest validation, overlap prevention (client **and** server), checkout summary, mocked payment, confirmation, **My Trips** (upcoming / past / cancelled), cancellation that frees the dates | `/book/[id]`, `/trips` · `bookings/services.py` |
-| **Host CRUD** — 8-step "create your listing" flow (type, location with map pin, basics, amenities, photos by URL **or upload**, title/description/category, price, review), edit any step, pause/unpause, delete, host dashboard with listings, reservations, earnings | `/host`, `/host/listings/new`, `/host/listings/[id]/edit` |
-| **Airbnb experience** — sticky header with collapsing search, cards, galleries, date pickers, modals/bottom sheets, toasts, wishlist hearts | throughout |
+**For guests**
+- Search by place, dates and number of guests
+- Filter by price, type of place, rooms and amenities
+- See photos, details, reviews, a calendar and the total price
+- Book a stay with a mock payment (no real money)
+- See and cancel bookings in **My Trips**
+- Save favourite places to a wishlist
+- Leave a review after a completed stay
 
-### Placeholders ("Coming soon", as allowed)
-Real payments (checkout is simulated, no card details collected), messaging, identity verification, Experiences /
-Services tabs, language/currency picker.
+**For hosts**
+- Add, edit, pause and delete listings
+- See bookings and earnings on a dashboard
+- Add photos by link or upload
 
-### Extra: "Near me" and all-India coverage
-- **Stays near you** — the **Near me** button (next to Filters) or the **Nearby** suggestion in the search bar asks the
-  browser for the visitor's location (with their permission), then lists stays **closest first** with
-  "54 km away" on each card and a "You are here" dot on the map. Coordinates are rounded to ~100 m before being put in
-  the URL. The API computes distances in SQL with the spherical law of cosines (`listings/selectors.py → with_distance`)
-  and accepts an optional `radius_km`.
-- **Every Indian state and union territory** has 2–3 seeded stays (36 regions, 123 listings in total), from a houseboat
-  on Dal Lake to a lagoon cottage in Lakshadweep.
+**Extras**
+- **Near me:** shows the closest stays first
+- Places in every Indian state and union territory (123 listings in total)
+- Map with prices
+- Superhost and "Guest favourite" badges
+- Works on phones
 
-### Bonus features implemented
-- **Interactive map** with price pins on the explore page ("Show map"), hover-to-highlight, popups (Leaflet + OpenStreetMap, no API key)
-- **Leave a review after a completed stay** (one review per booking, enforced by a DB constraint and API checks)
-- **Superhost badges, "Guest favourite" badges and rating aggregation** (overall + 5 category averages)
-- **Image upload** (stored on disk/volume, served from `/media/`; swap storage backend for S3/Cloudinary)
-- **Responsive design** — phone layout with bottom tab bar, full-screen step-by-step search, swipeable photos, sticky reserve bar
-- Shareable URLs: search, filters, dates and guests all live in the query string
+**Coming soon:** real payments, messages and ID checks.
 
 ---
 
@@ -119,34 +123,26 @@ flowchart LR
   B -. "map tiles" .-> OSM[(OpenStreetMap)]
 ```
 
-**Frontend.** The App Router provides the routes; each page renders a client component that talks to the API through
-one typed client (`src/lib/api.ts`). Shared state is small and lives in two React contexts: `AuthContext` (current demo
-user) and `ToastContext` (notifications). Search and filter state lives in the URL (`useSearchState`, `filters.ts`), so
-results are shareable and survive refresh/back. Components are grouped by feature: `explore/`, `search/`, `listing/`,
-`booking/`, `host/`, `map/`, `layout/`, `ui/` (primitives such as `Modal`, `Button`, `Counter`, `Avatar`, `SafeImage`).
+**How it works, in short**
+1. The **website** (Next.js) is what you see in the browser.
+2. It asks the **API** (Django) for data.
+3. The API reads and saves that data in the **database** (SQLite).
 
-**Backend.** Three Django apps with clear responsibilities:
+**The backend has three parts**
 
-| App | Responsibility |
+| App | What it does |
 |---|---|
-| `accounts` | Custom `User` (guest/host flags, profile), mocked header authentication, `me` and `become-host` |
-| `listings` | Categories, amenities, listings, photos, reviews, wishlist; search/filter query building (`selectors.py`); host CRUD; uploads |
-| `bookings` | Reservations; all booking rules in `services.py` (pricing quote, overlap check, validation, create in a transaction) |
+| `accounts` | Users and the mock login |
+| `listings` | Places, photos, reviews, search and wishlist |
+| `bookings` | Bookings, prices and date checks |
 
-Business rules sit in `services.py`/`selectors.py`, not in views, so views stay thin and the rules are unit-tested.
+**No double booking:** two bookings clash if each one starts before the other ends. The server checks this again
+just before saving. A new guest can check in on the day the last guest leaves.
 
-**Authentication (mocked).** `accounts/authentication.py` reads an `X-User-Id` header and sets `request.user`. Every
-permission check uses `request.user` (`IsAuthenticated`, `IsHost`, `IsListingOwnerOrReadOnly`), so moving to real
-session/JWT auth means replacing only that class.
+**Price:** (price per night × nights) + cleaning fee + 14% service fee. The price is saved with the booking, so later
+price changes do not affect it.
 
-**Availability.** A stay is the half-open range `[check_in, check_out)`. Two stays clash when
-`existing.check_in < new.check_out AND existing.check_out > new.check_in`, so back-to-back stays (check in on the day the
-last guest leaves) are allowed. The same rule is used to (1) hide booked listings in date searches, (2) grey out
-nights on calendars, (3) reject conflicting bookings — re-checked inside a DB transaction at creation time.
-
-**Pricing.** `subtotal = nightly price × nights`, plus the listing's cleaning fee and a 14% guest service fee
-(configurable in `settings.py`). Prices are copied onto the booking when it's made, so a host changing the price later
-never changes what a guest already paid.
+**Login:** this is a demo, so there are no passwords on the website. It is not secure and is not meant for real users.
 
 ---
 
