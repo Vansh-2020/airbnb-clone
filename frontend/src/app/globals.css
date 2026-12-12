@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+/* Design tokens modelled on Airbnb's marketplace UI */
+@theme {
+  --color-brand: #ff385c;
+  --color-brand-dark: #e00b41;
+  --color-brand-deep: #d70466;
+  --color-ink: #222222;
+  --color-muted: #6a6a6a;
+  --color-line: #dddddd;
+  --color-soft: #f7f7f7;
+  --color-soft-2: #ebebeb;
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --shadow-card: 0 6px 16px rgba(0, 0, 0, 0.12);
+  --shadow-float: 0 3px 12px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.08);
+  --shadow-panel: 0 8px 28px rgba(0, 0, 0, 0.28);
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-slide-up: slide-up 0.28s cubic-bezier(0.2, 0, 0, 1);
+  --animate-toast-in: toast-in 0.3s cubic-bezier(0.2, 0, 0, 1);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  color: var(--color-ink);
+  background: #fff;
+  font-family: var(--font-sans);
+}
+
+/* Brand gradient used on primary CTAs ("Reserve", "Search") */
+.bg-brand-gradient {
+  background: linear-gradient(to right, #e61e4d 0%, #e31c5f 50%, #d70466 100%);
+}
+.bg-brand-gradient:hover {
+  background: linear-gradient(to right, #d70466 0%, #bd1e59 100%);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+
+/* Dual-thumb range slider for the price filter */
+.range-thumb {
+  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+}
+.range-thumb::-webkit-slider-thumb {
+  pointer-events: auto;
+  -webkit-appearance: none;
+  height: 32px;
+  width: 32px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 1px solid #b0b0b0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+  cursor: grab;
+}
+.range-thumb::-moz-range-thumb {
+  pointer-events: auto;
+  height: 32px;
+  width: 32px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 1px solid #b0b0b0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+  cursor: grab;
+}
+
+/* Leaflet price pins */
+.price-pin {
+  background: #fff;
+  color: #222;
+  border-radius: 9999px;
+  padding: 4px 9px;
+  font-weight: 800;
+  font-size: 13px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.18);
+  white-space: nowrap;
+  transition: transform 0.15s;
+  font-family: var(--font-sans);
+}
+.price-pin:hover,
+.price-pin.active {
+  background: #222;
+  color: #fff;
+  transform: scale(1.08);
+}
+.leaflet-container { font-family: var(--font-sans); }
+.leaflet-div-icon { background: transparent !important; border: none !important; }
