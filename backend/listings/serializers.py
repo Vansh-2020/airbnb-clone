@@ -50,16 +50,22 @@ class ListingCardSerializer(_StatsMixin, serializers.ModelSerializer):
     host_is_superhost = serializers.BooleanField(source="host.is_superhost", read_only=True)
     property_type_label = serializers.CharField(source="get_property_type_display", read_only=True)
     category = serializers.SlugRelatedField(slug_field="slug", read_only=True)
+    distance_km = serializers.SerializerMethodField()
 
     class Meta:
         model = Listing
         fields = [
-            "id", "title", "city", "state", "country", "latitude", "longitude",
+            "id", "title", "city", "state", "country", "latitude", "longitude", "distance_km",
             "property_type", "property_type_label", "room_type", "category",
             "price_per_night", "max_guests", "bedrooms", "beds",
             "images", "host_is_superhost",
             "avg_rating", "review_count", "is_wishlisted", "is_guest_favourite", "created_at",
         ]
+
+    def get_distance_km(self, obj):
+        """Only present when the search was "near me" (see selectors.with_distance)."""
+        value = getattr(obj, "distance_km", None)
+        return round(value, 1) if value is not None else None
 
     def get_images(self, obj):
         # Uses the prefetched, ordered images; cards only need the first few.

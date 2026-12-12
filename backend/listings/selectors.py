@@ -1,8 +1,8 @@
 """Read-side query helpers for listings (search, filtering, rating aggregation)."""
 from datetime import date
 
-from django.db.models import Avg, Count, Exists, FloatField, IntegerField, OuterRef, Prefetch, Q, QuerySet, Subquery, Value
-from django.db.models.functions import Coalesce
+from django.db.models import Avg, Count, Exists, F, FloatField, IntegerField, OuterRef, Prefetch, Q, QuerySet, Subquery, Value
+from django.db.models.functions import ACos, Cast, Coalesce, Cos, Greatest, Least, Radians, Sin
 
 from bookings.models import Booking
 
@@ -48,6 +48,31 @@ def _parse_date(value: str | None) -> date | None:
         return None
 
 
+def _float(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+EARTH_RADIUS_KM = 6371.0
+
+
+def with_distance(qs: QuerySet, lat: float, lng: float) -> QuerySet:
+    """Annotate `distance_km` from (lat, lng) using the spherical law of cosines.
+
+    d = R * acos( sin(φ1)·sin(φ2) + cos(φ1)·cos(φ2)·cos(λ2 − λ1) )
+    The cosine is clamped to [-1, 1] because floating-point error can push it
+    just outside acos's domain. Listings without coordinates get NULL.
+    """
+    lat_r, lng_r = Radians(Value(lat)), Radians(Value(lng))
+    row_lat = Radians(Cast("latitude", FloatField()))
+    row_lng = Radians(Cast("longitude", FloatField()))
+    cosine = Sin(lat_r) * Sin(row_lat) + Cos(lat_r) * Cos(row_lat) * Cos(row_lng - lng_r)
+    clamped = Least(Greatest(cosine, Value(-1.0)), Value(1.0))
+    return qs.annotate(distance_km=Value(EARTH_RADIUS_KM) * ACos(clamped, output_field=FloatField()))
+
+
 def _int(value, default=None):
     try:
         return int(value)
@@ -69,9 +94,19 @@ def search_listings(params, user=None) -> QuerySet:
 
     Supported params: location, check_in, check_out, guests, category, min_price,
     max_price, property_type (csv), room_type (csv), amenities (csv of ids),
-    bedrooms, beds, bathrooms, superhost, sort.
+    bedrooms, beds, bathrooms, superhost, sort, near_lat, near_lng, radius_km.
+
+    With near_lat/near_lng ("stays near me"), each listing gets `distance_km` and
+    results are ordered nearest first unless another sort is chosen.
     """
     qs = listings_with_stats(user).filter(is_active=True)
+
+    near_lat, near_lng = _float(params.get("near_lat")), _float(params.get("near_lng"))
+    near = near_lat is not None and near_lng is not None and -90 <= near_lat <= 90 and -180 <= near_lng <= 180
+    if near:
+        qs = with_distance(qs.exclude(latitude__isnull=True).exclude(longitude__isnull=True), near_lat, near_lng)
+        if (radius := _float(params.get("radius_km"))) and radius > 0:
+            qs = qs.filter(distance_km__lte=radius)
 
     location = (params.get("location") or "").strip()
     if location:
@@ -122,4 +157,7 @@ def search_listings(params, user=None) -> QuerySet:
     if params.get("superhost") in ("1", "true"):
         qs = qs.filter(host__is_superhost=True)
 
-    return qs.order_by(*SORTS.get(params.get("sort") or "recommended", SORTS["recommended"]))
+    sort = params.get("sort")
+    if near and not sort:
+        return qs.order_by(F("distance_km").asc(nulls_last=True), "id")
+    return qs.order_by(*SORTS.get(sort or "recommended", SORTS["recommended"]))

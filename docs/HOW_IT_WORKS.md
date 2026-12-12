@@ -23,6 +23,18 @@ Use this to trace each flow from the click to the database. File paths are relat
 
 **Why the URL?** Results are shareable, survive refresh, and the back button works without extra state code.
 
+## 1b. "Near me"
+
+1. **Near me** (in `Explore.tsx`) or the **Nearby** suggestion (`SearchBar.tsx`, `MobileSearch.tsx`) calls
+   `getCurrentPosition()` in `frontend/src/lib/geolocation.ts`, which wraps `navigator.geolocation` (the browser asks the
+   visitor for permission; it only works over HTTPS).
+2. The coordinates are rounded to 3 decimals (~100 m) and written to the URL as `near_lat` / `near_lng`.
+3. `search_listings()` calls `with_distance()`, which annotates every listing with
+   `distance_km = 6371 × acos(sin φ1·sin φ2 + cos φ1·cos φ2·cos(λ2 − λ1))` using Django database functions
+   (`Sin`, `Cos`, `ACos`, `Radians`), clamping the cosine to [-1, 1] to avoid floating-point domain errors. Results are
+   ordered nearest first unless the visitor picks another sort; `radius_km` optionally limits the distance.
+4. Cards show "N km away", and the map adds a blue "You are here" dot and zooms to the closest stays.
+
 ## 2. Booking a stay
 
 1. On `/rooms/[id]`, `ListingPage.tsx` loads the listing, reviews and `GET /availability/` (booked ranges).
@@ -75,4 +87,5 @@ nothing else changes because every view uses `request.user`.
 | Why `DecimalField` for money? | Floats can't represent many decimals exactly (0.1 + 0.2 ≠ 0.3). |
 | What would you change for production? | Real auth (JWT/sessions), Postgres, object storage for photos, server rendering for SEO, rate limiting, payment provider webhooks. |
 | How is the frontend organised? | Routes in `app/`, feature folders in `components/`, one typed API client, two small contexts, URL as search state. |
-| How did you test it? | 22 Django API tests (`python manage.py test`) for filters, overlap rules, CRUD permissions, reviews and wishlist; plus manual end-to-end runs. |
+| How does Near me work? | Browser Geolocation API → rounded lat/lng in the URL → distance computed in SQL (law of cosines) and sorted. |
+| How did you test it? | 23 Django API tests (`python manage.py test`) for filters, overlap rules, CRUD permissions, reviews and wishlist; plus manual end-to-end runs. |

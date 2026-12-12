@@ -11,7 +11,7 @@ import SearchBar, { type Panel } from "@/components/search/SearchBar";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { toDate } from "@/lib/format";
-import { totalGuests, useSearchState } from "@/lib/useSearchState";
+import { isNearby, totalGuests, useSearchState } from "@/lib/useSearchState";
 
 import Logo from "./Logo";
 import UserMenu from "./UserMenu";
@@ -131,7 +131,7 @@ function CompactSearch({ onOpen }: { onOpen: (panel: Panel) => void }) {
   return (
     <div className="flex h-12 items-center rounded-full border border-line pl-2 pr-2 text-sm shadow-float transition hover:shadow-card">
       <button onClick={() => onOpen("where")} className="flex items-center gap-2 px-4 font-semibold">
-        <span aria-hidden>🏠</span> {search.location || "Anywhere"}
+        <span aria-hidden>{isNearby(search) ? "📍" : "🏠"}</span> {isNearby(search) ? "Nearby" : search.location || "Anywhere"}
       </button>
       <span className="h-6 w-px bg-line" />
       <button onClick={() => onOpen("checkin")} className="px-4 font-semibold">{dates}</button>
@@ -164,8 +164,10 @@ function MobileSearchPill() {
       >
         <Search size={20} strokeWidth={2.5} />
         <span className="min-w-0">
-          <span className="block truncate text-sm font-bold">{search.location || "Start your search"}</span>
-          {search.location || guests || search.checkIn ? (
+          <span className="block truncate text-sm font-bold">
+            {isNearby(search) ? "Stays near you" : search.location || "Start your search"}
+          </span>
+          {search.location || isNearby(search) || guests || search.checkIn ? (
             <span className="block truncate text-xs text-muted">{summary}</span>
           ) : null}
         </span>

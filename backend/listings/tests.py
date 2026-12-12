@@ -49,6 +49,23 @@ class ListingSearchTests(APITestCase):
         q = f"?check_in={start + timedelta(days=1)}&check_out={start + timedelta(days=5)}"
         self.assertEqual(self.ids(q), {self.delhi.id})
 
+    def test_near_me_orders_by_distance(self):
+        self.goa.latitude, self.goa.longitude = Decimal("15.4909"), Decimal("73.8278")
+        self.goa.save()
+        self.delhi.latitude, self.delhi.longitude = Decimal("28.6139"), Decimal("77.2090")
+        self.delhi.save()
+        # Searching from Mumbai: Goa (~420 km) should come before Delhi (~1150 km).
+        res = self.client.get("/api/listings/?near_lat=19.0760&near_lng=72.8777")
+        results = res.data["results"]
+        self.assertEqual([r["id"] for r in results], [self.goa.id, self.delhi.id])
+        self.assertTrue(400 < results[0]["distance_km"] < 460, results[0]["distance_km"])
+        self.assertTrue(1100 < results[1]["distance_km"] < 1200, results[1]["distance_km"])
+        # radius_km keeps only listings within that distance
+        res = self.client.get("/api/listings/?near_lat=19.0760&near_lng=72.8777&radius_km=600")
+        self.assertEqual([r["id"] for r in res.data["results"]], [self.goa.id])
+        # normal searches don't carry a distance
+        self.assertIsNone(self.client.get("/api/listings/").data["results"][0]["distance_km"])
+
     def test_price_stats(self):
         res = self.client.get("/api/listings/price-stats/")
         self.assertEqual((res.data["min"], res.data["max"]), (3000, 8000))

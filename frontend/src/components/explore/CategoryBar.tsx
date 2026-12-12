@@ -12,10 +12,12 @@ interface Props {
   onSelect: (slug: string | null) => void;
   filterCount: number;
   onOpenFilters: () => void;
+  /** Extra button shown before Filters (the "Near me" toggle). */
+  extra?: React.ReactNode;
 }
 
 /** Horizontally scrolling icon row with arrows, plus the Filters button. */
-export default function CategoryBar({ categories, active, onSelect, filterCount, onOpenFilters }: Props) {
+export default function CategoryBar({ categories, active, onSelect, filterCount, onOpenFilters, extra }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: true });
 
@@ -34,7 +36,7 @@ export default function CategoryBar({ categories, active, onSelect, filterCount,
   const scrollBy = (dir: number) => scroller.current?.scrollBy({ left: dir * 400, behavior: "smooth" });
 
   return (
-    <div className="flex items-center gap-6">
+    <div className="flex items-center gap-4 md:gap-6">
       <div className="relative min-w-0 flex-1">
         {edges.left && (
           <div className="absolute left-0 top-0 z-10 hidden h-full items-center bg-gradient-to-r from-white from-60% pr-6 md:flex">
@@ -66,6 +68,8 @@ export default function CategoryBar({ categories, active, onSelect, filterCount,
         )}
       </div>
 
+      <div className="flex shrink-0 items-center gap-2">
+      {extra}
       <button
         onClick={onOpenFilters}
         className={`relative flex shrink-0 items-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold transition hover:border-ink hover:bg-soft ${
@@ -80,6 +84,7 @@ export default function CategoryBar({ categories, active, onSelect, filterCount,
           </span>
         )}
       </button>
+      </div>
     </div>
   );
 }

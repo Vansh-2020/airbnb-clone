@@ -5,11 +5,13 @@ import { Search, X } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 
+import { useToast } from "@/context/ToastContext";
 import { toDate } from "@/lib/format";
-import { type SearchState, EMPTY_SEARCH, totalGuests, useSearchState } from "@/lib/useSearchState";
+import { getCurrentPosition, roundCoord } from "@/lib/geolocation";
+import { type SearchState, EMPTY_SEARCH, isNearby, totalGuests, useSearchState } from "@/lib/useSearchState";
 
 import DateRangeCalendar from "./DateRangeCalendar";
-import { SUGGESTED_DESTINATIONS } from "./destinations";
+import { type Destination, SUGGESTED_DESTINATIONS } from "./destinations";
 import GuestPicker from "./GuestPicker";
 
 type Step = "where" | "when" | "who";
@@ -19,6 +21,26 @@ export default function MobileSearch({ onClose }: { onClose: () => void }) {
   const { search, submit } = useSearchState();
   const [draft, setDraft] = useState<SearchState>(search);
   const [step, setStep] = useState<Step>("where");
+  const [locating, setLocating] = useState(false);
+  const toast = useToast();
+
+  const pick = async (d: Destination) => {
+    if (!d.nearby) {
+      setDraft({ ...draft, location: d.query, nearLat: null, nearLng: null });
+      setStep("when");
+      return;
+    }
+    setLocating(true);
+    try {
+      const { lat, lng } = await getCurrentPosition();
+      setDraft({ ...draft, location: "", nearLat: roundCoord(lat), nearLng: roundCoord(lng) });
+      setStep("when");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't get your location.");
+    } finally {
+      setLocating(false);
+    }
+  };
 
   const guests = totalGuests(draft);
   const dates =
@@ -42,16 +64,16 @@ export default function MobileSearch({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto p-3 pt-5">
-        <Card active={step === "where"} label="Where" value={draft.location || "I'm flexible"} onOpen={() => setStep("where")}>
+        <Card active={step === "where"} label="Where" value={isNearby(draft) ? "Nearby" : draft.location || "I'm flexible"} onOpen={() => setStep("where")}>
           <h2 className="mb-4 text-2xl font-extrabold">Where to?</h2>
           <div className="flex items-center gap-3 rounded-xl border border-[#b0b0b0] px-4 py-3.5">
             <Search size={16} strokeWidth={3} />
             <input
               autoFocus
               value={draft.location}
-              onChange={(e) => setDraft({ ...draft, location: e.target.value })}
+              onChange={(e) => setDraft({ ...draft, location: e.target.value, nearLat: null, nearLng: null })}
               onKeyDown={(e) => e.key === "Enter" && setStep("when")}
-              placeholder="Search destinations"
+              placeholder={isNearby(draft) ? "📍 Nearby" : "Search destinations"}
               className="w-full bg-transparent text-sm font-semibold outline-none placeholder:font-normal"
             />
           </div>
@@ -59,16 +81,14 @@ export default function MobileSearch({ onClose }: { onClose: () => void }) {
             {SUGGESTED_DESTINATIONS.slice(0, 6).map((d) => (
               <button
                 key={d.name}
-                onClick={() => {
-                  setDraft({ ...draft, location: d.query });
-                  setStep("when");
-                }}
-                className="flex w-full items-center gap-4 rounded-xl py-2 text-left"
+                onClick={() => pick(d)}
+                disabled={d.nearby && locating}
+                className="flex w-full items-center gap-4 rounded-xl py-2 text-left disabled:opacity-60"
               >
                 <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-soft text-xl">{d.emoji}</span>
                 <span>
                   <span className="block text-sm font-semibold">{d.name}</span>
-                  <span className="block text-xs text-muted">{d.blurb}</span>
+                  <span className="block text-xs text-muted">{d.nearby && locating ? "Finding your location…" : d.blurb}</span>
                 </span>
               </button>
             ))}

@@ -1,14 +1,16 @@
 "use client";
 
-import { ChevronDown, List, Map as MapIcon } from "lucide-react";
+import { ChevronDown, List, Loader2, Map as MapIcon, MapPin, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ListingsMap } from "@/components/map";
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { api } from "@/lib/api";
+import { getCurrentPosition, roundCoord } from "@/lib/geolocation";
 import type { Amenity, Category, ListingCard as Listing } from "@/lib/types";
-import { readSearch, totalGuests } from "@/lib/useSearchState";
+import { isNearby, readSearch, totalGuests } from "@/lib/useSearchState";
 
 import CategoryBar from "./CategoryBar";
 import { countFilters, EMPTY_FILTERS, type Filters, readFilters, writeFilters } from "./filters";
@@ -19,6 +21,7 @@ const PAGE_SIZE = 18;
 
 const SORT_OPTIONS = [
   { value: "", label: "Recommended" },
+  { value: "distance", label: "Distance" },
   { value: "price_asc", label: "Price: low to high" },
   { value: "price_desc", label: "Price: high to low" },
   { value: "rating", label: "Top rated" },
@@ -30,6 +33,8 @@ export default function Explore() {
   const router = useRouter();
   const pathname = usePathname();
   const { user } = useAuth();
+  const toast = useToast();
+  const [locating, setLocating] = useState(false);
 
   const queryString = params.toString();
   const search = useMemo(() => readSearch(new URLSearchParams(queryString)), [queryString]);
@@ -61,6 +66,10 @@ export default function Explore() {
     (pageNumber: number) => {
       const p = new URLSearchParams();
       if (search.location) p.set("location", search.location);
+      if (isNearby(search)) {
+        p.set("near_lat", String(search.nearLat));
+        p.set("near_lng", String(search.nearLng));
+      }
       if (search.checkIn && search.checkOut) {
         p.set("check_in", search.checkIn);
         p.set("check_out", search.checkOut);
@@ -68,7 +77,8 @@ export default function Explore() {
       const guests = totalGuests(search);
       if (guests) p.set("guests", String(guests));
       if (category) p.set("category", category);
-      writeFilters(p, filters);
+      // "distance" is the default order for near-me searches, so it isn't sent as a sort.
+      writeFilters(p, filters.sort === "distance" ? { ...filters, sort: "" } : filters);
       p.set("page", String(pageNumber));
       p.set("page_size", String(PAGE_SIZE));
       return Object.fromEntries(p);
@@ -133,6 +143,31 @@ export default function Explore() {
   const selectCategory = (slug: string | null) =>
     updateUrl((p) => (slug ? p.set("category", slug) : p.delete("category")));
 
+  /** "Near me": ask for the browser location and show the closest stays first. */
+  const searchNearMe = async () => {
+    setLocating(true);
+    try {
+      const { lat, lng } = await getCurrentPosition();
+      updateUrl((p) => {
+        p.delete("location");
+        p.set("near_lat", String(roundCoord(lat)));
+        p.set("near_lng", String(roundCoord(lng)));
+        p.delete("sort");
+      });
+      toast.success("Showing stays near you");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't get your location.");
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const clearNearMe = () =>
+    updateUrl((p) => {
+      p.delete("near_lat");
+      p.delete("near_lng");
+    });
+
   const applyFilters = (f: Filters) => {
     setFiltersOpen(false);
     updateUrl((p) => writeFilters(p, f));
@@ -141,6 +176,10 @@ export default function Explore() {
   const baseForFilters = useMemo(() => {
     const p = new URLSearchParams();
     if (search.location) p.set("location", search.location);
+    if (isNearby(search)) {
+      p.set("near_lat", String(search.nearLat));
+      p.set("near_lng", String(search.nearLng));
+    }
     if (search.checkIn && search.checkOut) {
       p.set("check_in", search.checkIn);
       p.set("check_out", search.checkOut);
@@ -161,7 +200,8 @@ export default function Explore() {
   }, [params]);
 
   const filterCount = countFilters(filters);
-  const isSearching = Boolean(search.location || search.checkIn || totalGuests(search) || filterCount || category);
+  const nearby = isNearby(search);
+  const isSearching = Boolean(search.location || nearby || search.checkIn || totalGuests(search) || filterCount || category);
   const categoryName = categories.find((c) => c.slug === category)?.name;
 
   return (
@@ -174,6 +214,26 @@ export default function Explore() {
             onSelect={selectCategory}
             filterCount={filterCount}
             onOpenFilters={() => setFiltersOpen(true)}
+            extra={
+              nearby ? (
+                <button
+                  onClick={clearNearMe}
+                  className="flex shrink-0 items-center gap-2 rounded-xl border border-ink bg-soft px-4 py-3 text-xs font-semibold"
+                  aria-label="Stop showing stays near me"
+                >
+                  <MapPin size={16} /> <span className="hidden sm:inline">Near me</span> <X size={14} />
+                </button>
+              ) : (
+                <button
+                  onClick={searchNearMe}
+                  disabled={locating}
+                  className="flex shrink-0 items-center gap-2 rounded-xl border border-line px-4 py-3 text-xs font-semibold transition hover:border-ink hover:bg-soft disabled:opacity-60"
+                >
+                  {locating ? <Loader2 size={16} className="animate-spin" /> : <MapPin size={16} />}
+                  <span className="hidden sm:inline">{locating ? "Locating…" : "Near me"}</span>
+                </button>
+              )
+            }
           />
         </div>
       </div>
@@ -183,10 +243,18 @@ export default function Explore() {
           {isSearching && !loading && (
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h1 className="text-sm font-semibold md:text-base">
-                {count === 0 ? "No places" : `${count > 999 ? "1,000+" : count} place${count === 1 ? "" : "s"}`}
-                {search.location ? ` in ${search.location}` : categoryName ? ` · ${categoryName}` : ""}
+                {nearby
+                  ? count === 0
+                    ? "No stays near you"
+                    : `Stays near you · closest first`
+                  : (count === 0 ? "No places" : `${count > 999 ? "1,000+" : count} place${count === 1 ? "" : "s"}`) +
+                    (search.location ? ` in ${search.location}` : categoryName ? ` · ${categoryName}` : "")}
               </h1>
-              <SortSelect value={filters.sort} onChange={(sort) => updateUrl((p) => writeFilters(p, { ...filters, sort }))} />
+              <SortSelect
+                value={nearby && !filters.sort ? "distance" : filters.sort}
+                showDistance={nearby}
+                onChange={(sort) => updateUrl((p) => writeFilters(p, { ...filters, sort: sort === "distance" ? "" : sort }))}
+              />
             </div>
           )}
 
@@ -234,7 +302,12 @@ export default function Explore() {
 
         {showMap && (
           <div className="fixed inset-0 top-[146px] z-10 md:top-[160px] lg:sticky lg:top-[161px] lg:h-[calc(100vh-161px)]">
-            <ListingsMap listings={listings} highlighted={hovered} query={carry} />
+            <ListingsMap
+              listings={listings}
+              highlighted={hovered}
+              query={carry}
+              userLocation={nearby ? [search.nearLat!, search.nearLng!] : null}
+            />
           </div>
         )}
       </div>
@@ -276,7 +349,7 @@ function Grid({ children, showMap }: { children: React.ReactNode; showMap: boole
   );
 }
 
-function SortSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function SortSelect({ value, onChange, showDistance }: { value: string; onChange: (v: string) => void; showDistance: boolean }) {
   return (
     <label className="relative flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold hover:border-ink">
       Sort:
@@ -285,7 +358,7 @@ function SortSelect({ value, onChange }: { value: string; onChange: (v: string) 
         onChange={(e) => onChange(e.target.value)}
         className="cursor-pointer appearance-none bg-transparent pr-5 outline-none"
       >
-        {SORT_OPTIONS.map((o) => (
+        {SORT_OPTIONS.filter((o) => showDistance || o.value !== "distance").map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
       </select>

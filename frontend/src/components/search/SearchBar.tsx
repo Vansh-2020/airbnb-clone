@@ -4,11 +4,13 @@ import { format } from "date-fns";
 import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { useToast } from "@/context/ToastContext";
 import { toDate } from "@/lib/format";
-import { type SearchState, totalGuests, useSearchState } from "@/lib/useSearchState";
+import { getCurrentPosition, roundCoord } from "@/lib/geolocation";
+import { isNearby, type SearchState, totalGuests, useSearchState } from "@/lib/useSearchState";
 
 import DateRangeCalendar from "./DateRangeCalendar";
-import { SUGGESTED_DESTINATIONS } from "./destinations";
+import { type Destination, SUGGESTED_DESTINATIONS } from "./destinations";
 import GuestPicker from "./GuestPicker";
 
 export type Panel = "where" | "checkin" | "checkout" | "who" | null;
@@ -18,6 +20,8 @@ export default function SearchBar({ initialPanel = null, onDone }: { initialPane
   const { search, submit } = useSearchState();
   const [draft, setDraft] = useState<SearchState>(search);
   const [panel, setPanel] = useState<Panel>(initialPanel);
+  const [locating, setLocating] = useState(false);
+  const toast = useToast();
   const rootRef = useRef<HTMLDivElement>(null);
   const whereRef = useRef<HTMLInputElement>(null);
 
@@ -40,6 +44,25 @@ export default function SearchBar({ initialPanel = null, onDone }: { initialPane
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
+
+  /** Pick a suggested destination; "Nearby" asks the browser for the visitor's location. */
+  const pickDestination = async (d: Destination) => {
+    if (!d.nearby) {
+      setDraft({ ...draft, location: d.query, nearLat: null, nearLng: null });
+      setPanel("checkin");
+      return;
+    }
+    setLocating(true);
+    try {
+      const { lat, lng } = await getCurrentPosition();
+      setDraft({ ...draft, location: "", nearLat: roundCoord(lat), nearLng: roundCoord(lng) });
+      setPanel("checkin");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't get your location.");
+    } finally {
+      setLocating(false);
+    }
+  };
 
   const go = () => {
     setPanel(null);
@@ -70,13 +93,15 @@ export default function SearchBar({ initialPanel = null, onDone }: { initialPane
           <input
             ref={whereRef}
             value={draft.location}
-            onChange={(e) => setDraft({ ...draft, location: e.target.value })}
+            onChange={(e) => setDraft({ ...draft, location: e.target.value, nearLat: null, nearLng: null })}
             onKeyDown={(e) => e.key === "Enter" && go()}
-            placeholder="Search destinations"
-            className="w-full truncate bg-transparent text-sm text-ink outline-none placeholder:text-muted"
+            placeholder={isNearby(draft) ? "📍 Nearby" : "Search destinations"}
+            className={`w-full truncate bg-transparent text-sm text-ink outline-none ${
+              isNearby(draft) ? "placeholder:font-semibold placeholder:text-ink" : "placeholder:text-muted"
+            }`}
           />
-          {panel === "where" && draft.location && (
-            <ClearButton onClick={() => setDraft({ ...draft, location: "" })} />
+          {panel === "where" && (draft.location || isNearby(draft)) && (
+            <ClearButton onClick={() => setDraft({ ...draft, location: "", nearLat: null, nearLng: null })} />
           )}
         </label>
 
@@ -129,16 +154,14 @@ export default function SearchBar({ initialPanel = null, onDone }: { initialPane
             <button
               key={d.name}
               type="button"
-              onClick={() => {
-                setDraft({ ...draft, location: d.query });
-                setPanel("checkin");
-              }}
-              className="flex w-full items-center gap-4 px-8 py-2 text-left hover:bg-soft"
+              onClick={() => pickDestination(d)}
+              disabled={d.nearby && locating}
+              className="flex w-full items-center gap-4 px-8 py-2 text-left hover:bg-soft disabled:opacity-60"
             >
               <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-soft text-2xl">{d.emoji}</span>
               <span>
                 <span className="block font-semibold">{d.name}</span>
-                <span className="block text-sm text-muted">{d.blurb}</span>
+                <span className="block text-sm text-muted">{d.nearby && locating ? "Finding your location…" : d.blurb}</span>
               </span>
             </button>
           ))}

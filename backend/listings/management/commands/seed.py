@@ -1,6 +1,6 @@
 """python manage.py seed [--reset]
 
-Creates categories, amenities, demo users, ~50 listings with photos, past stays
+Creates categories, amenities, demo users, ~125 listings (2-3 in every Indian state/UT) with photos, past stays
 with reviews and upcoming bookings, so the app is usable immediately.
 Safe to run on every deploy: it does nothing if listings already exist (unless --reset).
 """
@@ -17,6 +17,7 @@ from bookings.models import Booking
 from listings.models import Amenity, Category, Listing, ListingImage, Review
 
 from .seed_data import AMENITIES, CATEGORIES, LISTINGS, PHOTOS, REVIEW_COMMENTS, USERS, unsplash
+from .seed_data_india import INDIA_HOSTS, india_listings
 
 INTERIOR_KINDS = ["living", "bedroom", "kitchen", "bedroom", "bathroom", "living"]
 
@@ -66,7 +67,7 @@ class Command(BaseCommand):
         safety = [amenities[n] for n in ("Smoke alarm", "First aid kit", "Fire extinguisher")]
 
         users = {}
-        for username, first, last, is_host, superhost, city, langs, bio, demo in USERS:
+        for username, first, last, is_host, superhost, city, langs, bio, demo in USERS + INDIA_HOSTS:
             user = User.objects.create_user(
                 username=username, password="demo1234", first_name=first, last_name=last,
                 email=f"{username}@example.com", is_host=is_host, is_superhost=superhost,
@@ -80,7 +81,8 @@ class Command(BaseCommand):
 
         guests_pool = [u for u in users.values() if not u.is_host]
         listings = []
-        for row in LISTINGS:
+        # Indian stays are appended after the originals, so demo-trip indices below stay stable.
+        for row in LISTINGS + india_listings():
             (title, city, state, country, lat, lng, cat, ptype, rtype, guests, bedrooms, beds, baths,
              price, cleaning, host, kind, amenity_names, highlight) = row
             listing = Listing.objects.create(

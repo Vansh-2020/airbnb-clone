@@ -6,6 +6,9 @@ import { useCallback, useMemo } from "react";
 /** The search bar's state lives in the URL so results are shareable and survive refresh. */
 export interface SearchState {
   location: string;
+  /** Set when the visitor chose "Nearby" (their browser location). */
+  nearLat: number | null;
+  nearLng: number | null;
   checkIn: string | null;
   checkOut: string | null;
   adults: number;
@@ -15,14 +18,17 @@ export interface SearchState {
 }
 
 export const EMPTY_SEARCH: SearchState = {
-  location: "", checkIn: null, checkOut: null, adults: 0, children: 0, infants: 0, pets: 0,
+  location: "", nearLat: null, nearLng: null, checkIn: null, checkOut: null, adults: 0, children: 0, infants: 0, pets: 0,
 };
 
 const int = (v: string | null) => Math.max(0, Number.parseInt(v ?? "0", 10) || 0);
+const coord = (v: string | null) => (v !== null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 
 export function readSearch(params: URLSearchParams): SearchState {
   return {
     location: params.get("location") ?? "",
+    nearLat: coord(params.get("near_lat")),
+    nearLng: coord(params.get("near_lng")),
     checkIn: params.get("check_in"),
     checkOut: params.get("check_out"),
     adults: int(params.get("adults")),
@@ -38,6 +44,14 @@ export function writeSearch(params: URLSearchParams, s: SearchState) {
     else params.set(k, String(v));
   };
   set("location", s.location.trim());
+  const near = s.nearLat !== null && s.nearLng !== null && !s.location.trim();
+  if (near) {
+    params.set("near_lat", String(s.nearLat));
+    params.set("near_lng", String(s.nearLng));
+  } else {
+    params.delete("near_lat");
+    params.delete("near_lng");
+  }
   set("check_in", s.checkIn);
   set("check_out", s.checkIn ? s.checkOut : null);
   set("adults", s.adults);
@@ -45,6 +59,10 @@ export function writeSearch(params: URLSearchParams, s: SearchState) {
   set("infants", s.infants);
   set("pets", s.pets);
   params.delete("page");
+}
+
+export function isNearby(s: Pick<SearchState, "nearLat" | "nearLng" | "location">) {
+  return s.nearLat !== null && s.nearLng !== null && !s.location;
 }
 
 export function totalGuests(s: Pick<SearchState, "adults" | "children">) {

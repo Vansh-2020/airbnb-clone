@@ -43,6 +43,15 @@ and delete listings from a host dashboard.
 Real payments (checkout is simulated, no card details collected), messaging, identity verification, Experiences /
 Services tabs, language/currency picker.
 
+### Extra: "Near me" and all-India coverage
+- **Stays near you** — the **Near me** button (next to Filters) or the **Nearby** suggestion in the search bar asks the
+  browser for the visitor's location (with their permission), then lists stays **closest first** with
+  "54 km away" on each card and a "You are here" dot on the map. Coordinates are rounded to ~100 m before being put in
+  the URL. The API computes distances in SQL with the spherical law of cosines (`listings/selectors.py → with_distance`)
+  and accepts an optional `radius_km`.
+- **Every Indian state and union territory** has 2–3 seeded stays (36 regions, 123 listings in total), from a houseboat
+  on Dal Lake to a lagoon cottage in Lakshadweep.
+
 ### Bonus features implemented
 - **Interactive map** with price pins on the explore page ("Show map"), hover-to-highlight, popups (Leaflet + OpenStreetMap, no API key)
 - **Leave a review after a completed stay** (one review per booking, enforced by a DB constraint and API checks)
@@ -74,7 +83,7 @@ cd backend
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed            # demo users, 48 listings, bookings and reviews
+python manage.py seed            # demo users, 123 listings, bookings and reviews
 python manage.py runserver
 
 # 2) Frontend  →  http://localhost:3000   (new terminal)
@@ -86,7 +95,7 @@ npm run dev
 
 Useful extras:
 - `python manage.py seed --reset` — wipe and re-create the demo data
-- `python manage.py test` — 22 API tests (search filters, overlap rules, CRUD permissions, reviews, wishlist)
+- `python manage.py test` — 23 API tests (search filters, near-me distances, overlap rules, CRUD permissions, reviews, wishlist)
 - `python manage.py createsuperuser` then visit `http://localhost:8000/admin/` to browse all tables
 - `npm run lint` / `npm run build` in `frontend/`
 
@@ -265,7 +274,7 @@ Send `X-User-Id: <id>` to act as a user. Lists are paginated as
 | `GET` / `PATCH /auth/me/` | user | Current user profile |
 | `POST /auth/me/become-host/` | user | Switch on hosting |
 | `GET /categories/` · `GET /amenities/` | – | Reference data |
-| `GET /listings/` | – | Search + filters + pagination. Params: `location, check_in, check_out, guests, category, min_price, max_price, property_type (csv), room_type (csv), amenities (csv ids), bedrooms, beds, bathrooms, superhost, sort (recommended·price_asc·price_desc·rating·newest), page, page_size` |
+| `GET /listings/` | – | Search + filters + pagination. Params: `location, check_in, check_out, guests, category, min_price, max_price, property_type (csv), room_type (csv), amenities (csv ids), bedrooms, beds, bathrooms, superhost, sort (recommended·price_asc·price_desc·rating·newest), near_lat, near_lng, radius_km (near-me: adds `distance_km`, nearest first), page, page_size` |
 | `GET /listings/price-stats/` | – | Min/max + 24-bucket histogram for the price filter |
 | `GET /listings/{id}/` | – | Listing detail (host profile, amenities, photos, rating breakdown) |
 | `POST /listings/` | host | Create (`image_urls`, `amenity_ids`, `category_slug`, …) |

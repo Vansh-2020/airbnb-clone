@@ -8,7 +8,7 @@ import L from "leaflet";
 import { Star } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import { CircleMarker, MapContainer, Marker, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
 
 import { SafeImage } from "@/components/ui/primitives";
 import { money, rating } from "@/lib/format";
@@ -36,14 +36,16 @@ function FitBounds({ points }: { points: [number, number][] }) {
   return null;
 }
 
-export default function ListingsMap({ listings, highlighted, query = "" }: {
-  listings: ListingCard[]; highlighted?: number | null; query?: string;
+export default function ListingsMap({ listings, highlighted, query = "", userLocation = null }: {
+  listings: ListingCard[]; highlighted?: number | null; query?: string; userLocation?: [number, number] | null;
 }) {
   const withCoords = useMemo(
     () => listings.filter((l) => l.latitude && l.longitude),
     [listings],
   );
-  const points = withCoords.map((l) => [Number(l.latitude), Number(l.longitude)] as [number, number]);
+  // In near-me mode, frame the visitor and the closest few stays rather than every result.
+  const listingPoints = withCoords.map((l) => [Number(l.latitude), Number(l.longitude)] as [number, number]);
+  const points = userLocation ? [userLocation, ...listingPoints.slice(0, 6)] : listingPoints;
   const [selected, setSelected] = useState<number | null>(null);
 
   return (
@@ -53,6 +55,15 @@ export default function ListingsMap({ listings, highlighted, query = "" }: {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <FitBounds points={points} />
+      {userLocation && (
+        <CircleMarker
+          center={userLocation}
+          radius={9}
+          pathOptions={{ color: "#fff", weight: 3, fillColor: "#1a73e8", fillOpacity: 1 }}
+        >
+          <Tooltip direction="top" offset={[0, -8]}>You are here</Tooltip>
+        </CircleMarker>
+      )}
       {withCoords.map((l) => (
         <Marker
           key={l.id}

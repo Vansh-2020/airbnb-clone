@@ -49,6 +49,8 @@ export interface ListingCard {
   country: string;
   latitude: string | null;
   longitude: string | null;
+  /** Only set when searching "near me". */
+  distance_km: number | null;
   property_type: PropertyType;
   property_type_label: string;
   room_type: RoomType;

@@ -7,6 +7,7 @@ import { useState } from "react";
 import HeartButton from "@/components/listing/HeartButton";
 import { SafeImage } from "@/components/ui/primitives";
 import { locationLabel, money, nightsBetween, rating } from "@/lib/format";
+import { formatDistance } from "@/lib/geolocation";
 import type { ListingCard as Listing } from "@/lib/types";
 
 interface Props {
@@ -101,6 +102,9 @@ export default function ListingCard({ listing, checkIn, checkOut, query = "", on
         </span>
       </div>
       <p className="truncate text-[15px] text-muted">{listing.title}</p>
+      {listing.distance_km !== null && listing.distance_km !== undefined && (
+        <p className="truncate text-[15px] text-muted">{formatDistance(listing.distance_km)}</p>
+      )}
       <p className="truncate text-[15px] text-muted">
         {listing.bedrooms > 0 ? `${listing.bedrooms} bedroom${listing.bedrooms > 1 ? "s" : ""}` : "Studio"} · {listing.beds} bed
         {listing.beds > 1 ? "s" : ""}
