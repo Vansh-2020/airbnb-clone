@@ -21,7 +21,13 @@ import UserMenu from "./UserMenu";
  *  - On the explore page the big search bar sits under the logo row and collapses
  *    into a compact pill once you scroll.
  *  - Elsewhere the compact pill is shown; clicking it expands the full bar.
+ *
+ * On the explore page (desktop) the header is `fixed` and a spacer of the full
+ * expanded height stays in the page flow. Shrinking the header therefore never
+ * changes the page height or scroll position — otherwise collapsing could pull the
+ * scroll back above the threshold and the header would flicker open/closed.
  */
+const EXPANDED_HEADER_PX = 175; // 80px logo row + 94px search row + 1px border
 export default function Header() {
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -29,7 +35,9 @@ export default function Header() {
   const [expanded, setExpanded] = useState<Panel | "open" | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    // Hysteresis: collapse after 40px, expand again only near the very top.
+    const onScroll = () =>
+      setScrolled((was) => (was ? window.scrollY > 8 : window.scrollY > 40));
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -49,9 +57,10 @@ export default function Header() {
   return (
     <>
       {expanded && <div className="fixed inset-0 z-30 hidden bg-black/25 md:block" onClick={() => setExpanded(null)} />}
+      {isHome && <div aria-hidden className="hidden md:block" style={{ height: EXPANDED_HEADER_PX }} />}
       <header
         className={`sticky top-0 z-40 border-b border-line bg-white ${hideOnMobile ? "hidden md:block" : ""} ${
-          isHome ? "" : "md:relative"
+          isHome ? "md:fixed md:inset-x-0" : "md:relative"
         }`}
       >
         <div className="mx-auto hidden max-w-[2520px] px-6 md:block xl:px-20">
@@ -80,7 +89,7 @@ export default function Header() {
           </div>
 
           {showBigBar && (
-            <div className="pb-6 pt-1">
+            <div className="h-[94px] pt-1">
               <Suspense fallback={<div className="mx-auto h-[66px] max-w-[850px] rounded-full border border-line" />}>
                 <SearchBar
                   initialPanel={expanded && expanded !== "open" ? expanded : null}
