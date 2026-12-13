@@ -25,6 +25,10 @@ def api_root(request):
     })
 
 
+def media_serve(request, path):
+    return serve(request, path, document_root=settings.MEDIA_ROOT)
+
+
 urlpatterns = [
     path("", api_root),
     path("api/", api_root),
@@ -33,6 +37,6 @@ urlpatterns = [
     path("api/auth/", include("accounts.urls")),
     path("api/", include("listings.urls")),
     path("api/", include("bookings.urls")),
-    # Serve uploaded photos. Fine for a demo; use object storage (S3/Cloudinary) at scale.
-    re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+    # Serve uploaded photos from MEDIA_ROOT (e.g. /data/media on Render Persistent Disk).
+    re_path(r"^media/(?P<path>.*)$", media_serve),
 ]

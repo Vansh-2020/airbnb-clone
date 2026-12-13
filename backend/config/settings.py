@@ -86,12 +86,34 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# SQLite. On Railway, point SQLITE_PATH at a mounted volume (e.g. /data/db.sqlite3)
-# so the database survives redeploys.
+# SQLite. On Render/Railway, point SQLITE_PATH at a mounted persistent disk (e.g. /data/db.sqlite3)
+# so the database survives restarts and redeploys.
+SQLITE_PATH = Path(os.getenv("SQLITE_PATH") or str(BASE_DIR / "db.sqlite3"))
+
+
+def _ensure_dir(path: Path) -> None:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        # During container/Render build steps, runtime mount paths like /data may not be mounted yet.
+        pass
+
+
+_ensure_dir(SQLITE_PATH.parent)
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.getenv("SQLITE_PATH", str(BASE_DIR / "db.sqlite3")),
+        "NAME": str(SQLITE_PATH),
+        "OPTIONS": {
+            "timeout": 20,
+            "transaction_mode": "IMMEDIATE",
+            "init_command": (
+                "PRAGMA journal_mode=WAL;"
+                "PRAGMA synchronous=NORMAL;"
+                "PRAGMA busy_timeout=20000;"
+            ),
+        },
     }
 }
 
@@ -112,10 +134,12 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# Uploaded listing photos. Auto-selects Cloudinary or S3/R2 when configured,
-# and falls back to local FileSystemStorage under MEDIA_ROOT when unset.
+# Uploaded listing photos. On Render/Railway, point MEDIA_ROOT at /data/media on the
+# persistent disk. Auto-selects Cloudinary or S3/R2 when configured, and falls back to
+# FileSystemStorage under MEDIA_ROOT when unset.
 MEDIA_URL = "/media/"
-MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", str(BASE_DIR / "media")))
+MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT") or str(BASE_DIR / "media"))
+_ensure_dir(MEDIA_ROOT)
 MAX_UPLOAD_MB = 5
 
 _has_cloudinary = bool(

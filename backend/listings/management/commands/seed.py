@@ -50,7 +50,7 @@ class Command(BaseCommand):
             User.objects.filter(is_staff=False).delete()
             Category.objects.all().delete()
             Amenity.objects.all().delete()
-        elif Listing.objects.exists():
+        elif Listing.objects.exists() or User.objects.exists():
             self.stdout.write("Data already present, skipping seed (use --reset to reseed).")
             return
 

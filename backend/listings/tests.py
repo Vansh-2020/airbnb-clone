@@ -1,8 +1,13 @@
+import tempfile
 from datetime import date, timedelta
 from decimal import Decimal
+from pathlib import Path
 from unittest.mock import patch
 
+from django.core.files.storage import FileSystemStorage
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from config.storage import CloudinaryMediaStorage
@@ -190,3 +195,21 @@ class ImageUploadTests(APITestCase):
             res = self.client.post("/api/uploads/", {"file": self.image}, format="multipart")
             self.assertEqual(res.status_code, 400)
             self.assertIn("Cloud upload failed", res.data["detail"])
+
+    def test_media_root_upload_and_serve_persistence(self):
+        with tempfile.TemporaryDirectory() as media_dir:
+            storage = FileSystemStorage(location=media_dir, base_url="/media/")
+            with override_settings(MEDIA_ROOT=Path(media_dir)), patch("listings.views.default_storage", storage):
+                res = self.client.post("/api/uploads/", {"file": self.image}, format="multipart")
+                self.assertEqual(res.status_code, 201)
+                self.assertIn("/media/listings/", res.data["url"])
+                rel_path = res.data["url"].split("/media/", 1)[1]
+                self.assertTrue((Path(media_dir) / rel_path).is_file())
+                served = self.client.get(f"/media/{rel_path}")
+                self.assertEqual(served.status_code, 200)
+
+    def test_seed_skips_existing_data(self):
+        listing = make_listing(self.host, title="Custom persistent stay")
+        call_command("seed")
+        self.assertTrue(Listing.objects.filter(id=listing.id, title="Custom persistent stay").exists())
+        self.assertEqual(Listing.objects.count(), 1)

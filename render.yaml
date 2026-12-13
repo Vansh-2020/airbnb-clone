@@ -1,16 +1,19 @@
-# Render Blueprint: deploys the Django API and the Next.js frontend as two free web services.
+# Render Blueprint: deploys the Django API (with a Persistent Disk at /data)
+# and the Next.js frontend.
 # Render dashboard → New → Blueprint → pick this repo.
-# Free services sleep after ~15 min idle and have no persistent disk, so the SQLite
-# database is re-created and re-seeded with demo data whenever the API restarts.
 services:
   - type: web
     name: wanderstay-api
     runtime: python
-    plan: free
+    plan: starter
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: bash start.sh
     healthCheckPath: /api/health/
+    disk:
+      name: wanderstay-data
+      mountPath: /data
+      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.1
@@ -18,6 +21,10 @@ services:
         generateValue: true
       - key: DJANGO_DEBUG
         value: "false"
+      - key: SQLITE_PATH
+        value: /data/db.sqlite3
+      - key: MEDIA_ROOT
+        value: /data/media
 
   - type: web
     name: wanderstay-web
