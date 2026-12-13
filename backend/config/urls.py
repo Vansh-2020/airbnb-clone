@@ -4,9 +4,7 @@ from django.http import JsonResponse
 from django.urls import include, path, re_path
 from django.views.static import serve
 
-
-def health(_request):
-    return JsonResponse({"status": "ok"})
+from .views import HealthCheckView
 
 
 def api_root(request):
@@ -33,7 +31,7 @@ urlpatterns = [
     path("", api_root),
     path("api/", api_root),
     path("admin/", admin.site.urls),
-    path("api/health/", health),
+    path("api/health/", HealthCheckView.as_view(), name="health"),
     path("api/auth/", include("accounts.urls")),
     path("api/", include("listings.urls")),
     path("api/", include("bookings.urls")),
