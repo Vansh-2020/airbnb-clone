@@ -205,7 +205,7 @@ export function Reviews({ listing, reviews }: { listing: ListingDetail; reviews:
         </div>
       )}
 
-      <div className="grid gap-x-24 gap-y-10 md:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-10 md:grid-cols-2 md:gap-x-24">
         {reviews.slice(0, 6).map((r) => (
           <ReviewItem key={r.id} review={r} clamp />
         ))}
@@ -273,7 +273,7 @@ export function MeetHost({ host }: { host: HostProfile }) {
     <div className="py-12">
       <h2 className="mb-6 text-[22px] font-extrabold">Meet your host</h2>
       <div className="grid gap-10 md:grid-cols-[380px_1fr]">
-        <div className="grid grid-cols-[1fr_auto] items-center gap-6 rounded-3xl p-8 shadow-[0_6px_20px_rgba(0,0,0,0.2)]">
+        <div className="grid grid-cols-[1fr_auto] items-center gap-4 rounded-3xl bg-elevated p-5 shadow-[0_6px_20px_rgba(0,0,0,0.2)] dark:shadow-card sm:gap-6 sm:p-8">
           <div className="flex flex-col items-center text-center">
             <div className="relative">
               <Avatar name={host.name} src={host.avatar_url} size={104} />

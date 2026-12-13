@@ -45,7 +45,7 @@ export default function LoginModal() {
             </span>
             <span
               className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                u.is_host ? "bg-brand/10 text-brand-dark" : "bg-soft-2 text-ink"
+                u.is_host ? "bg-brand/10 text-brand-dark dark:bg-brand/20 dark:text-rose-300" : "bg-soft-2 text-ink"
               }`}
             >
               {u.is_host ? "Host" : "Guest"}

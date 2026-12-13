@@ -6,6 +6,8 @@ from django.conf import settings
 from django.core.files.storage import default_storage
 from django.db.models import Avg, Count, Max, Min, Q, Sum
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_control
 from rest_framework import generics, mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -30,6 +32,7 @@ from .serializers import (
 )
 
 
+@method_decorator(cache_control(public=True, max_age=300), name="dispatch")
 class CategoryListView(generics.ListAPIView):
     """GET /api/categories/"""
 
@@ -38,6 +41,7 @@ class CategoryListView(generics.ListAPIView):
     pagination_class = None
 
 
+@method_decorator(cache_control(public=True, max_age=300), name="dispatch")
 class AmenityListView(generics.ListAPIView):
     """GET /api/amenities/"""
 
@@ -266,5 +270,9 @@ class ImageUploadView(APIView):
             raise ValidationError({"file": ["Upload a JPG, PNG, WEBP or GIF image."]})
         if file.size > settings.MAX_UPLOAD_MB * 1024 * 1024:
             raise ValidationError({"file": [f"Images must be under {settings.MAX_UPLOAD_MB} MB."]})
-        name = default_storage.save(f"listings/{uuid.uuid4().hex}{ext}", file)
-        return Response({"url": request.build_absolute_uri(default_storage.url(name))}, status=201)
+        try:
+            name = default_storage.save(f"listings/{uuid.uuid4().hex}{ext}", file)
+            url = default_storage.url(name)
+        except Exception as exc:
+            raise ValidationError({"file": [f"Cloud upload failed: {exc}"]}) from exc
+        return Response({"url": request.build_absolute_uri(url)}, status=201)

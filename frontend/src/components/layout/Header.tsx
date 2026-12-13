@@ -14,6 +14,7 @@ import { toDate } from "@/lib/format";
 import { isNearby, totalGuests, useSearchState } from "@/lib/useSearchState";
 
 import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 import UserMenu from "./UserMenu";
 
 /**
@@ -59,7 +60,7 @@ export default function Header() {
       {expanded && <div className="fixed inset-0 z-30 hidden bg-black/25 md:block" onClick={() => setExpanded(null)} />}
       {isHome && <div aria-hidden className="hidden md:block" style={{ height: EXPANDED_HEADER_PX }} />}
       <header
-        className={`sticky top-0 z-40 border-b border-line bg-white ${hideOnMobile ? "hidden md:block" : ""} ${
+        className={`sticky top-0 z-40 border-b border-line bg-surface ${hideOnMobile ? "hidden md:block" : ""} ${
           isHome ? "md:fixed md:inset-x-0" : "md:relative"
         }`}
       >
@@ -83,6 +84,7 @@ export default function Header() {
 
             <div className="flex flex-1 items-center justify-end gap-1">
               <HostLink />
+              <ThemeToggle />
               <GlobeButton />
               <UserMenu />
             </div>
@@ -101,10 +103,13 @@ export default function Header() {
         </div>
 
         {/* Mobile */}
-        <div className="px-4 py-3 md:hidden">
-          <Suspense fallback={<div className="h-14 rounded-full border border-line" />}>
-            <MobileSearchPill />
-          </Suspense>
+        <div className="flex min-h-[80px] items-center gap-2.5 px-4 py-2.5 md:hidden">
+          <div className="min-w-0 flex-1">
+            <Suspense fallback={<div className="h-12 rounded-full border border-line" />}>
+              <MobileSearchPill />
+            </Suspense>
+          </div>
+          <ThemeToggle compact />
         </div>
       </header>
     </>
@@ -169,7 +174,7 @@ function MobileSearchPill() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-3 rounded-full px-5 py-3 text-left shadow-[0_3px_10px_rgba(0,0,0,0.12)] ring-1 ring-black/5"
+        className="flex w-full items-center gap-3 rounded-full bg-elevated px-4 py-2.5 text-left shadow-[0_3px_10px_rgba(0,0,0,0.12)] ring-1 ring-black/5 dark:ring-white/10"
       >
         <Search size={20} strokeWidth={2.5} />
         <span className="min-w-0">

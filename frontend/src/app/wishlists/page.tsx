@@ -21,7 +21,7 @@ export default function WishlistsPage() {
   }, [user, toast]);
 
   return (
-    <div className="mx-auto max-w-[1760px] px-6 py-10 md:py-14 xl:px-20">
+    <div className="mx-auto max-w-[1760px] px-4 py-10 sm:px-6 md:py-14 xl:px-20">
       <h1 className="mb-8 text-[32px] font-extrabold">Wishlists</h1>
       {!ready ? (
         <Spinner />

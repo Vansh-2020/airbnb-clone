@@ -61,3 +61,23 @@ export function guestsLabel(adults: number, children = 0, infants = 0, pets = 0)
   if (pets) parts.push(plural(pets, "pet"));
   return parts.join(", ");
 }
+
+/** Request an appropriately sized Cloudinary or Unsplash image so thumbnails load quickly. */
+export function optimizeImageUrl(src: string, width = 640): string {
+  if (src.includes("res.cloudinary.com") && src.includes("/image/upload/")) {
+    const [prefix, rest] = src.split("/image/upload/");
+    if (!rest || rest.startsWith("f_") || rest.startsWith("w_") || rest.startsWith("c_")) return src;
+    return `${prefix}/image/upload/f_auto,q_auto,w_${width},c_limit/${rest}`;
+  }
+  if (!src.includes("images.unsplash.com")) return src;
+  try {
+    const url = new URL(src);
+    url.searchParams.set("auto", "format");
+    url.searchParams.set("fit", "crop");
+    url.searchParams.set("w", String(width));
+    url.searchParams.set("q", width <= 700 ? "75" : "80");
+    return url.toString();
+  } catch {
+    return src;
+  }
+}

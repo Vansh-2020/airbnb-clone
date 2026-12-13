@@ -70,7 +70,7 @@ export default function ReviewModal({ booking, onClose, onDone }: { booking: Boo
               rows={5}
               maxLength={2000}
               placeholder="What did you love? Anything future guests should know?"
-              className="w-full rounded-xl border border-[#b0b0b0] p-4 outline-none focus:border-ink focus:ring-1 focus:ring-ink"
+              className="w-full rounded-xl border border-line-strong bg-transparent p-4 outline-none focus:border-ink focus:ring-1 focus:ring-ink"
             />
           </label>
           {error && <p className="mt-2 text-sm font-semibold text-brand-dark">{error}</p>}
@@ -86,7 +86,7 @@ function StarInput({ value, onChange, size }: { value: number; onChange: (v: num
     <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button key={n} type="button" onMouseEnter={() => setHover(n)} onClick={() => onChange(n)} aria-label={`${n} star${n > 1 ? "s" : ""}`}>
-          <Star size={size} className={(hover || value) >= n ? "fill-ink text-ink" : "text-[#b0b0b0]"} strokeWidth={1.5} />
+          <Star size={size} className={(hover || value) >= n ? "fill-ink text-ink" : "text-line-strong"} strokeWidth={1.5} />
         </button>
       ))}
     </div>

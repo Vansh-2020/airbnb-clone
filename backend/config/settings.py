@@ -10,6 +10,23 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def _load_dotenv(path: Path):
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key:
+            os.environ.setdefault(key, val)
+
+
+_load_dotenv(BASE_DIR / ".env")
+
+
 def env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
@@ -94,15 +111,46 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
-}
 
-# Uploaded listing photos. On Railway, put MEDIA_ROOT on the same volume as the DB.
+# Uploaded listing photos. Auto-selects Cloudinary or S3/R2 when configured,
+# and falls back to local FileSystemStorage under MEDIA_ROOT when unset.
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", str(BASE_DIR / "media")))
 MAX_UPLOAD_MB = 5
+
+_has_cloudinary = bool(
+    os.getenv("CLOUDINARY_URL")
+    or (os.getenv("CLOUDINARY_CLOUD_NAME") and os.getenv("CLOUDINARY_API_KEY") and os.getenv("CLOUDINARY_API_SECRET"))
+)
+_has_s3 = bool(os.getenv("AWS_STORAGE_BUCKET_NAME"))
+_cloud_provider = os.getenv("CLOUD_STORAGE", "").strip().lower() or (
+    "cloudinary" if _has_cloudinary else "s3" if _has_s3 else "local"
+)
+
+if _cloud_provider == "cloudinary":
+    _default_storage = {"BACKEND": "config.storage.CloudinaryMediaStorage"}
+elif _cloud_provider == "s3":
+    _s3_options = {
+        "bucket_name": os.getenv("AWS_STORAGE_BUCKET_NAME", ""),
+        "access_key": os.getenv("AWS_ACCESS_KEY_ID", ""),
+        "secret_key": os.getenv("AWS_SECRET_ACCESS_KEY", ""),
+        "region_name": os.getenv("AWS_S3_REGION_NAME") or None,
+        "endpoint_url": os.getenv("AWS_S3_ENDPOINT_URL") or None,
+        "custom_domain": os.getenv("AWS_S3_CUSTOM_DOMAIN") or None,
+        "querystring_auth": os.getenv("AWS_QUERYSTRING_AUTH", "false").lower() == "true",
+        "file_overwrite": False,
+    }
+    _default_storage = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {k: v for k, v in _s3_options.items() if v is not None},
+    }
+else:
+    _default_storage = {"BACKEND": "django.core.files.storage.FileSystemStorage"}
+
+STORAGES = {
+    "default": _default_storage,
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

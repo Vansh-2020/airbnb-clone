@@ -168,9 +168,9 @@ function Month({
                 aria-pressed={Boolean(selected)}
                 className={`relative flex h-full w-full items-center justify-center rounded-full text-sm font-semibold transition ${
                   selected
-                    ? "bg-ink text-white"
+                    ? "bg-ink text-on-ink"
                     : disabled
-                      ? `cursor-not-allowed text-[#b0b0b0] ${blockedLook(day) ? "line-through" : ""}`
+                      ? `cursor-not-allowed text-[#b0b0b0] dark:text-zinc-600 ${blockedLook(day) ? "line-through" : ""}`
                       : "hover:ring-1 hover:ring-ink"
                 } ${isSameMonth(day, month) ? "" : "invisible"}`}
               >

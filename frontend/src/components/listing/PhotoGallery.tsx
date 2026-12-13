@@ -36,7 +36,11 @@ export default function PhotoGallery({ images, title, overlay }: { images: Listi
         <div className="flex h-full transition-transform duration-300" style={{ transform: `translateX(-${mobileIndex * 100}%)` }}>
           {images.map((img, i) => (
             <button key={img.id} className="h-full w-full shrink-0" onClick={() => openAt(i)}>
-              <SafeImage src={img.url} alt={`${title} photo ${i + 1}`} className="h-full w-full" eager={i === 0} />
+              {Math.abs(i - mobileIndex) <= 1 ? (
+                <SafeImage src={img.url} alt={`${title} photo ${i + 1}`} className="h-full w-full" eager={i === 0} width={800} />
+              ) : (
+                <div className="h-full w-full bg-soft-2" aria-hidden />
+              )}
             </button>
           ))}
         </div>
@@ -56,13 +60,13 @@ export default function PhotoGallery({ images, title, overlay }: { images: Listi
               shown.length < 5 && i === 0 ? "col-span-4" : ""
             }`}
           >
-            <SafeImage src={img.url} alt={`${title} photo ${i + 1}`} className="h-full w-full" eager={i < 3} />
+            <SafeImage src={img.url} alt={`${title} photo ${i + 1}`} className="h-full w-full" eager={i < 3} width={i === 0 ? 1080 : 640} />
             <span className="absolute inset-0 bg-black/0 transition group-hover:bg-black/15" />
           </button>
         ))}
         <button
           onClick={() => setTourOpen(true)}
-          className="absolute bottom-6 right-6 flex items-center gap-2 rounded-lg border border-ink bg-white px-4 py-1.5 text-sm font-semibold shadow hover:bg-soft"
+          className="absolute bottom-6 right-6 flex items-center gap-2 rounded-lg border border-ink bg-surface px-4 py-1.5 text-sm font-semibold text-ink shadow hover:bg-soft"
         >
           <Grid2x2 size={16} /> Show all photos
         </button>
@@ -106,8 +110,8 @@ function PhotoTour({ images, title, onClose, viewer, setViewer }: {
   }, [viewer, images.length, onClose, setViewer]);
 
   return createPortal(
-    <div className="fixed inset-0 z-[90] animate-slide-up overflow-y-auto bg-white">
-      <div className="sticky top-0 z-10 flex h-16 items-center bg-white px-6">
+    <div className="fixed inset-0 z-[90] animate-slide-up overflow-y-auto bg-surface">
+      <div className="sticky top-0 z-10 flex h-16 items-center bg-surface px-4 md:px-6">
         <button onClick={onClose} className="rounded-full p-2 hover:bg-soft" aria-label="Close photo tour">
           <ChevronLeft size={20} />
         </button>
@@ -121,7 +125,7 @@ function PhotoTour({ images, title, onClose, viewer, setViewer }: {
               onClick={() => setViewer(i)}
               className={`overflow-hidden bg-soft ${i % 3 === 0 ? "col-span-2 aspect-[3/2]" : "aspect-square"}`}
             >
-              <SafeImage src={img.url} alt={`${title} photo ${i + 1}`} className="h-full w-full transition hover:opacity-90" />
+              <SafeImage src={img.url} alt={`${title} photo ${i + 1}`} className="h-full w-full transition hover:opacity-90" width={900} />
             </button>
           ))}
         </div>
@@ -137,7 +141,7 @@ function PhotoTour({ images, title, onClose, viewer, setViewer }: {
             <span className="w-20" />
           </div>
           <div className="relative flex flex-1 items-center justify-center px-4 pb-10 md:px-24">
-            <SafeImage src={images[viewer].url} alt={`${title} photo ${viewer + 1}`} className="max-h-full max-w-full object-contain!" />
+            <SafeImage src={images[viewer].url} alt={`${title} photo ${viewer + 1}`} className="max-h-full max-w-full object-contain!" eager width={1600} />
             {viewer > 0 && (
               <button onClick={() => setViewer(viewer - 1)} className="absolute left-4 rounded-full border border-white/40 p-3 hover:bg-white/10 md:left-8" aria-label="Previous photo">
                 <ChevronLeft size={20} />

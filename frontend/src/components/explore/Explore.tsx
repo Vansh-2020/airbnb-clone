@@ -206,8 +206,8 @@ export default function Explore() {
 
   return (
     <div className="pb-24 md:pb-10">
-      <div className="sticky top-[81px] z-20 border-b border-transparent bg-white pt-4 shadow-[0_1px_0_rgba(0,0,0,0.04)] md:top-[81px]">
-        <div className="mx-auto max-w-[2520px] px-6 xl:px-20">
+      <div className="sticky top-[81px] z-20 border-b border-transparent bg-surface pt-3 shadow-[0_1px_0_rgba(0,0,0,0.04)] dark:shadow-[0_1px_0_rgba(255,255,255,0.06)] md:top-[81px] md:pt-4">
+        <div className="mx-auto max-w-[2520px] px-4 md:px-6 xl:px-20">
           <CategoryBar
             categories={categories}
             active={category}
@@ -218,7 +218,7 @@ export default function Explore() {
               nearby ? (
                 <button
                   onClick={clearNearMe}
-                  className="flex shrink-0 items-center gap-2 rounded-xl border border-ink bg-soft px-4 py-3 text-xs font-semibold"
+                  className="flex shrink-0 items-center gap-2 rounded-xl border border-ink bg-soft px-3 py-2.5 text-xs font-semibold md:px-4 md:py-3"
                   aria-label="Stop showing stays near me"
                 >
                   <MapPin size={16} /> <span className="hidden sm:inline">Near me</span> <X size={14} />
@@ -227,7 +227,7 @@ export default function Explore() {
                 <button
                   onClick={searchNearMe}
                   disabled={locating}
-                  className="flex shrink-0 items-center gap-2 rounded-xl border border-line px-4 py-3 text-xs font-semibold transition hover:border-ink hover:bg-soft disabled:opacity-60"
+                  className="flex shrink-0 items-center gap-2 rounded-xl border border-line px-3 py-2.5 text-xs font-semibold transition hover:border-ink hover:bg-soft disabled:opacity-60 md:px-4 md:py-3"
                 >
                   {locating ? <Loader2 size={16} className="animate-spin" /> : <MapPin size={16} />}
                   <span className="hidden sm:inline">{locating ? "Locating…" : "Near me"}</span>
@@ -239,7 +239,7 @@ export default function Explore() {
       </div>
 
       <div className={`mx-auto max-w-[2520px] ${showMap ? "lg:grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : ""}`}>
-        <div className={`px-6 pt-6 xl:px-20 ${showMap ? "hidden lg:block xl:pr-6" : ""}`}>
+        <div className={`px-4 pt-5 md:px-6 md:pt-6 xl:px-20 ${showMap ? "hidden lg:block xl:pr-6" : ""}`}>
           {isSearching && !loading && (
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h1 className="text-sm font-semibold md:text-base">
@@ -301,7 +301,7 @@ export default function Explore() {
         </div>
 
         {showMap && (
-          <div className="fixed inset-0 top-[146px] z-10 md:top-[160px] lg:sticky lg:top-[161px] lg:h-[calc(100vh-161px)]">
+          <div className="fixed inset-0 bottom-16 top-[140px] z-10 md:bottom-0 md:top-[160px] lg:sticky lg:top-[161px] lg:h-[calc(100vh-161px)]">
             <ListingsMap
               listings={listings}
               highlighted={hovered}
@@ -314,7 +314,7 @@ export default function Explore() {
 
       <button
         onClick={() => setShowMap((s) => !s)}
-        className="fixed bottom-24 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 py-3.5 text-sm font-bold text-white shadow-card transition hover:scale-105 md:bottom-10"
+        className="fixed bottom-24 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 py-3.5 text-sm font-bold text-on-ink shadow-card transition hover:scale-105 md:bottom-10"
       >
         {showMap ? (
           <>Show list <List size={16} /></>
@@ -356,10 +356,10 @@ function SortSelect({ value, onChange, showDistance }: { value: string; onChange
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="cursor-pointer appearance-none bg-transparent pr-5 outline-none"
+        className="cursor-pointer appearance-none bg-surface pr-5 text-ink outline-none"
       >
         {SORT_OPTIONS.filter((o) => showDistance || o.value !== "distance").map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
+          <option key={o.value} value={o.value} className="bg-surface text-ink">{o.label}</option>
         ))}
       </select>
       <ChevronDown size={14} className="pointer-events-none absolute right-3" />

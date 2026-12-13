@@ -1,7 +1,9 @@
 "use client";
 
-import { Globe } from "lucide-react";
+import { Globe, Moon, Sun } from "lucide-react";
 import { usePathname } from "next/navigation";
+
+import { useTheme } from "@/context/ThemeContext";
 
 const COLUMNS = [
   { title: "Support", links: ["Help Centre", "Get help with a safety issue", "Booking protection", "Anti-discrimination", "Cancellation options"] },
@@ -11,6 +13,8 @@ const COLUMNS = [
 
 export default function Footer() {
   const pathname = usePathname();
+  const { theme, mounted, toggleTheme } = useTheme();
+  const isDark = mounted && theme === "dark";
   if (pathname.startsWith("/book/") || pathname.startsWith("/host/listings")) return null;
   return (
     <footer className="mt-16 border-t border-line bg-soft pb-20 md:pb-0">
@@ -30,9 +34,17 @@ export default function Footer() {
       </div>
       <div className="mx-auto flex max-w-[1280px] flex-col justify-between gap-3 border-t border-line px-6 py-6 text-sm md:flex-row xl:px-10">
         <p>© {new Date().getFullYear()} Wanderstay · A demo marketplace built for an SDE assignment · Privacy · Terms</p>
-        <p className="flex items-center gap-4 font-semibold">
+        <p className="flex flex-wrap items-center gap-4 font-semibold">
           <span className="flex items-center gap-2"><Globe size={16} /> English (IN)</span>
           <span>₹ INR</span>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs font-semibold transition hover:border-ink"
+          >
+            {isDark ? <Sun size={14} /> : <Moon size={14} />}
+            {isDark ? "Light" : "Dark"}
+          </button>
         </p>
       </div>
     </footer>

@@ -74,7 +74,7 @@ export default function ListingsMap({ listings, highlighted, query = "", userLoc
         >
           <Popup closeButton={false} minWidth={260} maxWidth={260}>
             <Link href={`/rooms/${l.id}${query ? `?${query}` : ""}`} className="block text-ink! no-underline">
-              <SafeImage src={l.images[0]} alt={l.title} className="h-40 w-full rounded-t-xl" />
+              <SafeImage src={l.images[0]} alt={l.title} className="h-40 w-full rounded-t-xl" width={480} />
               <div className="p-3">
                 <div className="flex justify-between text-sm font-bold">
                   <span className="truncate">{l.city}, {l.country}</span>

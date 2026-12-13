@@ -116,7 +116,7 @@ export default function HostDashboard() {
       <Page>
         <div className="grid items-center gap-10 md:grid-cols-2">
           <div>
-            <h1 className="text-[40px] font-extrabold leading-tight md:text-[56px]">
+            <h1 className="text-[32px] font-extrabold leading-tight sm:text-[40px] md:text-[56px]">
               Your home could make <span className="text-brand">{money(45000)}</span> a month
             </h1>
             <p className="mt-4 text-lg text-muted">Share your space, set your own price and welcome guests from around the world.</p>
@@ -135,9 +135,9 @@ export default function HostDashboard() {
               Become a host
             </Button>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {["Set up your listing in minutes", "Choose your own prices", "Approve every booking", "Get paid securely"].map((t, i) => (
-              <div key={t} className="rounded-2xl bg-soft p-6">
+              <div key={t} className="rounded-2xl bg-soft p-5 md:p-6">
                 <span className="text-3xl">{["🏡", "💸", "✅", "🔒"][i]}</span>
                 <p className="mt-6 font-bold">{t}</p>
               </div>
@@ -155,19 +155,19 @@ export default function HostDashboard() {
           <p className="text-muted">Host dashboard</p>
           <h1 className="text-[32px] font-extrabold">Welcome back, {user.name}</h1>
         </div>
-        <Link href="/host/listings/new" className="flex items-center gap-2 rounded-lg bg-ink px-5 py-3 font-bold text-white hover:bg-black">
+        <Link href="/host/listings/new" className="flex items-center gap-2 rounded-lg bg-ink px-5 py-3 font-bold text-on-ink hover:bg-black dark:hover:bg-[#e4e4e7]">
           <Plus size={18} /> Create listing
         </Link>
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mt-8 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:gap-4 lg:grid-cols-4">
         <StatCard label="Active listings" value={String(stats.active)} />
         <StatCard label="Upcoming reservations" value={String(stats.upcoming)} />
         <StatCard label="Total earnings" value={money(stats.earnings)} />
         <StatCard label="Average rating" value={stats.avg ? `${stats.avg.toFixed(2)} ★` : "–"} sub={user.is_superhost ? "Superhost" : undefined} />
       </div>
 
-      <div className="mt-10 flex gap-6 border-b border-line">
+      <div className="no-scrollbar mt-10 flex gap-6 overflow-x-auto border-b border-line">
         {(["listings", "reservations"] as Tab[]).map((t) => (
           <button
             key={t}
@@ -184,7 +184,7 @@ export default function HostDashboard() {
           {!listings ? (
             <Centered><Spinner /></Centered>
           ) : listings.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#b0b0b0] p-10 text-center">
+            <div className="rounded-2xl border border-dashed border-line-strong p-6 text-center md:p-10">
               <h2 className="text-[22px] font-extrabold">You don&apos;t have any listings yet</h2>
               <p className="mt-2 text-muted">Create your first listing to start welcoming guests.</p>
               <Link href="/host/listings/new" className="mt-6 inline-block rounded-lg bg-brand-gradient px-6 py-3 font-bold text-white">
@@ -192,14 +192,14 @@ export default function HostDashboard() {
               </Link>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-line">
+            <div className="overflow-hidden rounded-2xl border border-line bg-elevated">
               <div className="hidden grid-cols-[minmax(0,2.4fr)_1fr_1fr_1fr_1fr_auto] gap-4 border-b border-line bg-soft px-5 py-3 text-xs font-bold uppercase text-muted lg:grid">
                 <span>Listing</span><span>Status</span><span>Price</span><span>Bookings</span><span>Earnings</span><span className="w-32 text-right">Actions</span>
               </div>
               {listings.map((l) => (
                 <div key={l.id} className="grid grid-cols-1 items-center gap-4 border-b border-line px-5 py-4 last:border-b-0 lg:grid-cols-[minmax(0,2.4fr)_1fr_1fr_1fr_1fr_auto]">
                   <Link href={`/rooms/${l.id}`} className="flex min-w-0 items-center gap-4">
-                    <SafeImage src={l.images[0]} alt={l.title} className="h-16 w-20 shrink-0 rounded-lg" />
+                    <SafeImage src={l.images[0]} alt={l.title} className="h-16 w-20 shrink-0 rounded-lg" width={320} />
                     <span className="min-w-0">
                       <span className="block truncate font-bold hover:underline">{l.title}</span>
                       <span className="flex items-center gap-1 text-sm text-muted">
@@ -208,7 +208,7 @@ export default function HostDashboard() {
                     </span>
                   </Link>
                   <span>
-                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${l.is_active ? "bg-emerald-50 text-emerald-800" : "bg-soft-2 text-muted"}`}>
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${l.is_active ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-soft-2 text-muted"}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${l.is_active ? "bg-emerald-600" : "bg-muted"}`} />
                       {l.is_active ? "Listed" : "Paused"}
                     </span>
@@ -216,7 +216,7 @@ export default function HostDashboard() {
                   <span className="text-sm"><b>{money(l.price_per_night)}</b> <span className="text-muted">/ night</span></span>
                   <span className="text-sm">{l.upcoming_bookings} upcoming <span className="text-muted">· {l.total_bookings} total</span></span>
                   <span className="text-sm font-semibold">{money(l.earnings)}</span>
-                  <span className="flex gap-1 lg:w-32 lg:justify-end">
+                  <span className="flex flex-wrap gap-1 lg:w-32 lg:justify-end">
                     <IconAction href={`/host/listings/${l.id}/edit`} label="Edit"><Pencil size={16} /></IconAction>
                     <IconAction onClick={() => togglePause(l)} label={l.is_active ? "Pause" : "Unpause"}>
                       {l.is_active ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -248,7 +248,7 @@ export default function HostDashboard() {
                   <button
                     key={f.key}
                     onClick={() => setResFilter(f.key)}
-                    className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold ${resFilter === f.key ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}
+                    className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold ${resFilter === f.key ? "border-ink bg-ink text-on-ink" : "border-line hover:border-ink"}`}
                   >
                     {f.label} ({n})
                   </button>
@@ -258,11 +258,11 @@ export default function HostDashboard() {
             <select
               value={listingFilter}
               onChange={(e) => setListingFilter(e.target.value ? Number(e.target.value) : "")}
-              className="rounded-lg border border-line px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink sm:w-auto"
               aria-label="Filter by listing"
             >
-              <option value="">All listings</option>
-              {listings?.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
+              <option value="" className="bg-surface text-ink">All listings</option>
+              {listings?.map((l) => <option key={l.id} value={l.id} className="bg-surface text-ink">{l.title}</option>)}
             </select>
           </div>
 
@@ -273,7 +273,7 @@ export default function HostDashboard() {
               <p className="text-lg font-bold">You don&apos;t have any {RES_FILTERS.find((f) => f.key === resFilter)?.label.toLowerCase()} reservations</p>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-line">
+            <div className="overflow-hidden rounded-2xl border border-line bg-elevated">
               {shownReservations.map((r) => (
                 <div key={r.id} className="flex flex-col gap-4 border-b border-line px-5 py-4 last:border-b-0 md:flex-row md:items-center">
                   <div className="flex min-w-0 flex-1 items-center gap-4">
@@ -314,7 +314,7 @@ export default function HostDashboard() {
         footer={
           <div className="flex justify-between">
             <button className="font-bold underline" onClick={() => setDeleting(null)}>Cancel</button>
-            <Button onClick={confirmDelete} loading={busy} className="bg-red-600! hover:bg-red-700!">Delete</Button>
+            <Button onClick={confirmDelete} loading={busy} className="bg-red-600! text-white! hover:bg-red-700!">Delete</Button>
           </div>
         }
       >
@@ -351,9 +351,9 @@ export default function HostDashboard() {
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-2xl border border-line p-5">
+    <div className="rounded-2xl border border-line bg-elevated p-4 md:p-5">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-2 text-2xl font-extrabold">{value}</p>
+      <p className="mt-2 truncate text-xl font-extrabold md:text-2xl">{value}</p>
       {sub && <p className="mt-1 text-xs font-bold text-brand">{sub}</p>}
     </div>
   );
@@ -361,10 +361,10 @@ function StatCard({ label, value, sub }: { label: string; value: string; sub?: s
 
 function ResStatus({ timeline }: { timeline: Timeline }) {
   const map: Record<Timeline, [string, string]> = {
-    upcoming: ["Confirmed", "bg-emerald-50 text-emerald-800"],
-    current: ["Checked in", "bg-brand/10 text-brand-dark"],
+    upcoming: ["Confirmed", "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"],
+    current: ["Checked in", "bg-brand/10 text-brand-dark dark:bg-brand/20 dark:text-rose-300"],
     past: ["Completed", "bg-soft text-muted"],
-    cancelled: ["Cancelled", "bg-red-50 text-red-700"],
+    cancelled: ["Cancelled", "bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300"],
   };
   const [label, cls] = map[timeline];
   return <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${cls}`}>{label}</span>;
@@ -373,13 +373,13 @@ function ResStatus({ timeline }: { timeline: Timeline }) {
 function IconAction({ children, label, href, onClick, danger }: {
   children: React.ReactNode; label: string; href?: string; onClick?: () => void; danger?: boolean;
 }) {
-  const cls = `flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold hover:bg-soft ${danger ? "text-red-600" : ""}`;
+  const cls = `flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold hover:bg-soft ${danger ? "text-red-600 dark:text-red-400" : ""}`;
   if (href) return <Link href={href} className={cls} title={label}>{children}<span className="lg:sr-only">{label}</span></Link>;
   return <button onClick={onClick} className={cls} title={label}>{children}<span className="lg:sr-only">{label}</span></button>;
 }
 
 function Page({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-[1280px] px-6 py-10 md:py-14 xl:px-10">{children}</div>;
+  return <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 md:py-14 xl:px-10">{children}</div>;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {

@@ -36,14 +36,14 @@ export default function CategoryBar({ categories, active, onSelect, filterCount,
   const scrollBy = (dir: number) => scroller.current?.scrollBy({ left: dir * 400, behavior: "smooth" });
 
   return (
-    <div className="flex items-center gap-4 md:gap-6">
+    <div className="flex items-center gap-3 md:gap-6">
       <div className="relative min-w-0 flex-1">
         {edges.left && (
-          <div className="absolute left-0 top-0 z-10 hidden h-full items-center bg-gradient-to-r from-white from-60% pr-6 md:flex">
+          <div className="absolute left-0 top-0 z-10 hidden h-full items-center bg-gradient-to-r from-surface from-60% pr-6 md:flex">
             <ArrowButton onClick={() => scrollBy(-1)} label="Previous categories"><ChevronLeft size={14} strokeWidth={3} /></ArrowButton>
           </div>
         )}
-        <div ref={scroller} onScroll={updateEdges} className="no-scrollbar flex gap-8 overflow-x-auto scroll-smooth md:gap-10">
+        <div ref={scroller} onScroll={updateEdges} className="no-scrollbar flex gap-6 overflow-x-auto scroll-smooth md:gap-10">
           {categories.map((c) => {
             const selected = active === c.slug;
             return (
@@ -62,7 +62,7 @@ export default function CategoryBar({ categories, active, onSelect, filterCount,
           })}
         </div>
         {edges.right && (
-          <div className="absolute right-0 top-0 z-10 hidden h-full items-center bg-gradient-to-l from-white from-60% pl-6 md:flex">
+          <div className="absolute right-0 top-0 z-10 hidden h-full items-center bg-gradient-to-l from-surface from-60% pl-6 md:flex">
             <ArrowButton onClick={() => scrollBy(1)} label="More categories"><ChevronRight size={14} strokeWidth={3} /></ArrowButton>
           </div>
         )}
@@ -72,14 +72,14 @@ export default function CategoryBar({ categories, active, onSelect, filterCount,
       {extra}
       <button
         onClick={onOpenFilters}
-        className={`relative flex shrink-0 items-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold transition hover:border-ink hover:bg-soft ${
+        className={`relative flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition hover:border-ink hover:bg-soft md:px-4 md:py-3 ${
           filterCount ? "border-ink bg-soft" : "border-line"
         }`}
       >
         <SlidersHorizontal size={16} />
         <span className="hidden sm:inline">Filters</span>
         {filterCount > 0 && (
-          <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-white">
+          <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-on-ink">
             {filterCount}
           </span>
         )}
@@ -94,7 +94,7 @@ function ArrowButton({ children, onClick, label }: { children: React.ReactNode; 
     <button
       onClick={onClick}
       aria-label={label}
-      className="flex h-7 w-7 items-center justify-center rounded-full border border-[#b0b0b0] bg-white transition hover:scale-105 hover:shadow-float"
+      className="flex h-7 w-7 items-center justify-center rounded-full border border-line-strong bg-elevated text-ink transition hover:scale-105 hover:shadow-float"
     >
       {children}
     </button>

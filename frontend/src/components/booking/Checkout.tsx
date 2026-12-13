@@ -101,7 +101,7 @@ export default function Checkout() {
   }
 
   return (
-    <div className="mx-auto max-w-[1120px] px-6 pb-16 pt-6 md:px-10 md:pt-14 xl:px-0">
+    <div className="mx-auto max-w-[1120px] px-4 pb-16 pt-6 sm:px-6 md:px-10 md:pt-14 xl:px-0">
       <div className="mb-8 flex items-center gap-3 md:-ml-14">
         <button onClick={() => router.back()} className="rounded-full p-3 hover:bg-soft" aria-label="Back">
           <ChevronLeft size={20} />
@@ -123,7 +123,7 @@ export default function Checkout() {
               value={`${plural(Math.max(1, guestCount), "guest")}${guests.infants ? `, ${plural(guests.infants, "infant")}` : ""}${guests.pets ? `, ${plural(guests.pets, "pet")}` : ""}`}
               onEdit={() => setEditing("guests")}
             />
-            {quoteError && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm font-semibold text-brand-dark">{quoteError}</p>}
+            {quoteError && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm font-semibold text-brand-dark dark:bg-red-950/60 dark:text-red-300">{quoteError}</p>}
           </section>
           <Divider />
 
@@ -132,7 +132,7 @@ export default function Checkout() {
               <h2 className="text-[22px] font-extrabold">Pay with</h2>
               <span className="text-xs text-muted">Demo — no real payment</span>
             </div>
-            <div className="overflow-hidden rounded-xl border border-[#b0b0b0]">
+            <div className="overflow-hidden rounded-xl border border-line-strong">
               {PAYMENT_OPTIONS.map((opt) => (
                 <label key={opt.id} className="flex cursor-pointer items-center gap-4 border-b border-line px-4 py-4 last:border-b-0 hover:bg-soft">
                   <opt.icon size={22} strokeWidth={1.5} />
@@ -189,9 +189,9 @@ export default function Checkout() {
         </div>
 
         <aside className="order-1 md:order-2">
-          <div className="sticky top-8 rounded-xl border border-line p-6">
+          <div className="sticky top-8 rounded-xl border border-line bg-elevated p-4 sm:p-6">
             <div className="flex gap-4 border-b border-line pb-6">
-              <SafeImage src={listing.images[0]?.url} alt={listing.title} className="h-24 w-28 shrink-0 rounded-lg" />
+              <SafeImage src={listing.images[0]?.url} alt={listing.title} className="h-24 w-28 shrink-0 rounded-lg" width={320} />
               <div className="min-w-0">
                 <Link href={`/rooms/${listing.id}`} className="line-clamp-2 font-bold hover:underline">{listing.title}</Link>
                 <p className="text-sm text-muted">{listing.room_type_label} · {listing.property_type_label}</p>
@@ -226,7 +226,7 @@ export default function Checkout() {
         footer={
           <div className="flex justify-between">
             <button className="font-bold underline" onClick={() => { setCheckIn(null); setCheckOut(null); }}>Clear dates</button>
-            <button className="rounded-lg bg-ink px-6 py-3 font-bold text-white disabled:opacity-40" disabled={!checkIn || !checkOut} onClick={() => setEditing(null)}>
+            <button className="rounded-lg bg-ink px-6 py-3 font-bold text-on-ink disabled:opacity-40" disabled={!checkIn || !checkOut} onClick={() => setEditing(null)}>
               Save
             </button>
           </div>
@@ -238,7 +238,7 @@ export default function Checkout() {
       </Modal>
 
       <Modal open={editing === "guests"} onClose={() => setEditing(null)} title="Guests" size="sm"
-        footer={<div className="flex justify-end"><button className="rounded-lg bg-ink px-6 py-3 font-bold text-white" onClick={() => setEditing(null)}>Save</button></div>}
+        footer={<div className="flex justify-end"><button className="rounded-lg bg-ink px-6 py-3 font-bold text-on-ink" onClick={() => setEditing(null)}>Save</button></div>}
       >
         <GuestPicker value={guests} onChange={(g) => setGuests({ ...g, adults: Math.max(1, g.adults) })} maxGuests={listing.max_guests} />
         <p className="text-sm text-muted">This place has a maximum of {plural(listing.max_guests, "guest")}, not including infants.</p>

@@ -3,16 +3,18 @@
 import { Loader2, Minus, Plus } from "lucide-react";
 import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
+import { optimizeImageUrl } from "@/lib/format";
+
 /* ---------- Button ---------- */
 
 type Variant = "primary" | "dark" | "outline" | "ghost" | "link";
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-brand-gradient text-white",
-  dark: "bg-ink text-white hover:bg-black",
-  outline: "border border-ink bg-white text-ink hover:bg-soft",
+  dark: "bg-ink text-on-ink hover:bg-black dark:hover:bg-[#e4e4e7]",
+  outline: "border border-ink bg-surface text-ink hover:bg-soft",
   ghost: "text-ink hover:bg-soft",
-  link: "text-ink underline underline-offset-2 hover:text-black px-0! py-0!",
+  link: "text-ink underline underline-offset-2 hover:text-black dark:hover:text-white px-0! py-0!",
 };
 
 export function Button({
@@ -64,9 +66,22 @@ export function Avatar({ name, src, size = 40, className = "" }: { name: string;
 
 /* ---------- Image with graceful fallback ---------- */
 
-export function SafeImage({ src, alt, className = "", eager }: { src?: string | null; alt: string; className?: string; eager?: boolean }) {
+export function SafeImage({
+  src,
+  alt,
+  className = "",
+  eager,
+  width = 640,
+}: {
+  src?: string | null;
+  alt: string;
+  className?: string;
+  eager?: boolean;
+  width?: number;
+}) {
   const [broken, setBroken] = useState(false);
-  if (!src || broken) {
+  const resolvedSrc = src ? optimizeImageUrl(src, width) : null;
+  if (!resolvedSrc || broken) {
     return (
       <div className={`flex items-center justify-center bg-gradient-to-br from-soft-2 to-soft text-muted ${className}`} aria-label={alt}>
         <svg viewBox="0 0 32 32" className="h-10 w-10 opacity-40" fill="currentColor" aria-hidden>
@@ -78,12 +93,13 @@ export function SafeImage({ src, alt, className = "", eager }: { src?: string | 
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
+      fetchPriority={eager ? "high" : "auto"}
       onError={() => setBroken(true)}
-      className={`object-cover ${className}`}
+      className={`bg-soft-2 object-cover ${className}`}
     />
   );
 }
@@ -119,7 +135,7 @@ function CircleButton({ children, disabled, onClick, label }: { children: ReactN
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#b0b0b0] text-muted transition hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:border-soft-2 disabled:text-soft-2"
+      className="flex h-8 w-8 items-center justify-center rounded-full border border-line-strong text-muted transition hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:border-soft-2 disabled:text-soft-2"
     >
       {children}
     </button>

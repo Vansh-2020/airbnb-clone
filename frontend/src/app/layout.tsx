@@ -7,6 +7,7 @@ import Header from "@/components/layout/Header";
 import LoginModal from "@/components/layout/LoginModal";
 import MobileTabBar from "@/components/layout/MobileTabBar";
 import { AuthProvider } from "@/context/AuthContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 import { ToastProvider } from "@/context/ToastContext";
 
 export const metadata: Metadata = {
@@ -20,12 +21,17 @@ export const viewport: Viewport = {
   themeColor: "#ff385c",
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("wanderstay_theme");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
+        <link rel="dns-prefetch" href="https://images.unsplash.com" />
         {/* Loaded at runtime (not next/font) so builds work offline; Nunito Sans is close to Airbnb Cereal. */}
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
@@ -33,16 +39,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap"
         />
       </head>
-      <body className="flex min-h-screen flex-col">
-        <ToastProvider>
-          <AuthProvider>
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-            <MobileTabBar />
-            <LoginModal />
-          </AuthProvider>
-        </ToastProvider>
+      <body className="flex min-h-screen flex-col bg-surface text-ink">
+        <ThemeProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <Header />
+              <main className="flex-1">{children}</main>
+              <Footer />
+              <MobileTabBar />
+              <LoginModal />
+            </AuthProvider>
+          </ToastProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

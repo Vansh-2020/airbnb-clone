@@ -1,7 +1,11 @@
 from datetime import date, timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework.test import APITestCase
+
+from config.storage import CloudinaryMediaStorage
 
 from accounts.models import User
 from bookings.models import Booking
@@ -151,3 +155,38 @@ class WishlistTests(APITestCase):
         self.assertTrue(self.client.get(f"/api/listings/{listing.id}/").data["is_wishlisted"])
         self.assertEqual(self.client.delete(f"/api/wishlist/{listing.id}/").status_code, 204)
         self.assertEqual(self.client.get("/api/wishlist/").data, [])
+
+
+class ImageUploadTests(APITestCase):
+    def setUp(self):
+        self.host = User.objects.create_user("uploadhost", is_host=True)
+        self.client.credentials(HTTP_X_USER_ID=str(self.host.id))
+        self.image = SimpleUploadedFile("photo.jpg", b"\xff\xd8\xff\xe0test-jpeg", content_type="image/jpeg")
+
+    def test_cloudinary_storage_upload_and_url(self):
+        storage = CloudinaryMediaStorage(folder="wanderstay")
+        with (
+            patch("config.storage.cloudinary.config"),
+            patch(
+                "config.storage.cloudinary.uploader.upload",
+                return_value={
+                    "public_id": "wanderstay/listings/abc123",
+                    "format": "jpg",
+                    "secure_url": "https://res.cloudinary.com/demo/image/upload/v1/wanderstay/listings/abc123.jpg",
+                },
+            ) as mock_upload,
+            patch("listings.views.default_storage", storage),
+        ):
+            res = self.client.post("/api/uploads/", {"file": self.image}, format="multipart")
+            self.assertEqual(res.status_code, 201)
+            self.assertEqual(
+                res.data["url"],
+                "https://res.cloudinary.com/demo/image/upload/v1/wanderstay/listings/abc123.jpg",
+            )
+            mock_upload.assert_called_once()
+
+    def test_upload_error_returns_validation_error(self):
+        with patch("listings.views.default_storage.save", side_effect=RuntimeError("bad credentials")):
+            res = self.client.post("/api/uploads/", {"file": self.image}, format="multipart")
+            self.assertEqual(res.status_code, 400)
+            self.assertIn("Cloud upload failed", res.data["detail"])

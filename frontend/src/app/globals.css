@@ -1,13 +1,19 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Design tokens modelled on Airbnb's marketplace UI */
 @theme {
   --color-brand: #ff385c;
   --color-brand-dark: #e00b41;
   --color-brand-deep: #d70466;
+  --color-surface: #ffffff;
+  --color-elevated: #ffffff;
   --color-ink: #222222;
+  --color-on-ink: #ffffff;
   --color-muted: #6a6a6a;
   --color-line: #dddddd;
+  --color-line-strong: #b0b0b0;
   --color-soft: #f7f7f7;
   --color-soft-2: #ebebeb;
   --font-sans: "Nunito Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -33,14 +39,32 @@
 }
 
 html {
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+html.dark {
+  color-scheme: dark;
+  --color-surface: #0f0f12;
+  --color-elevated: #1a1a1f;
+  --color-ink: #f4f4f5;
+  --color-on-ink: #111113;
+  --color-muted: #a1a1aa;
+  --color-line: #2c2c34;
+  --color-line-strong: #52525b;
+  --color-soft: #1d1d22;
+  --color-soft-2: #2a2a32;
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-float: 0 3px 12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
 body {
   color: var(--color-ink);
-  background: #fff;
+  background: var(--color-surface);
   font-family: var(--font-sans);
+  overflow-x: clip;
 }
 
 /* Brand gradient used on primary CTAs ("Reserve", "Search") */
@@ -67,8 +91,8 @@ body {
   height: 32px;
   width: 32px;
   border-radius: 9999px;
-  background: #fff;
-  border: 1px solid #b0b0b0;
+  background: var(--color-elevated);
+  border: 1px solid var(--color-line-strong);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
   cursor: grab;
 }
@@ -77,16 +101,16 @@ body {
   height: 32px;
   width: 32px;
   border-radius: 9999px;
-  background: #fff;
-  border: 1px solid #b0b0b0;
+  background: var(--color-elevated);
+  border: 1px solid var(--color-line-strong);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
   cursor: grab;
 }
 
-/* Leaflet price pins */
+/* Leaflet price pins & dark mode map styling */
 .price-pin {
-  background: #fff;
-  color: #222;
+  background: var(--color-elevated);
+  color: var(--color-ink);
   border-radius: 9999px;
   padding: 4px 9px;
   font-weight: 800;
@@ -96,11 +120,42 @@ body {
   transition: transform 0.15s;
   font-family: var(--font-sans);
 }
+.dark .price-pin {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
 .price-pin:hover,
 .price-pin.active {
-  background: #222;
-  color: #fff;
+  background: var(--color-ink);
+  color: var(--color-on-ink);
   transform: scale(1.08);
 }
 .leaflet-container { font-family: var(--font-sans); }
 .leaflet-div-icon { background: transparent !important; border: none !important; }
+
+.dark .leaflet-container {
+  background: #18181b;
+}
+.dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: var(--color-elevated);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-panel);
+}
+.dark .leaflet-control-zoom a {
+  background-color: var(--color-elevated);
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+.dark .leaflet-control-zoom a:hover {
+  background-color: var(--color-soft-2);
+}
+.dark .leaflet-control-attribution {
+  background: rgba(15, 15, 18, 0.8);
+  color: var(--color-muted);
+}
+.dark .leaflet-control-attribution a {
+  color: var(--color-ink);
+}

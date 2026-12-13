@@ -22,6 +22,7 @@ interface Props {
 /** Explore grid card: swipeable photo carousel, heart, rating, price. */
 export default function ListingCard({ listing, checkIn, checkOut, query = "", onHover, eager }: Props) {
   const [index, setIndex] = useState(0);
+  const [engaged, setEngaged] = useState(false);
   const [touchX, setTouchX] = useState<number | null>(null);
   const images = listing.images.length ? listing.images : [""];
   const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
@@ -30,6 +31,7 @@ export default function ListingCard({ listing, checkIn, checkOut, query = "", on
   const step = (e: React.MouseEvent, delta: number) => {
     e.preventDefault();
     e.stopPropagation();
+    setEngaged(true);
     setIndex((i) => Math.min(images.length - 1, Math.max(0, i + delta)));
   };
 
@@ -37,12 +39,18 @@ export default function ListingCard({ listing, checkIn, checkOut, query = "", on
     <Link
       href={`/rooms/${listing.id}${query ? `?${query}` : ""}`}
       className="group block"
-      onMouseEnter={() => onHover?.(listing.id)}
+      onMouseEnter={() => {
+        setEngaged(true);
+        onHover?.(listing.id);
+      }}
       onMouseLeave={() => onHover?.(null)}
     >
       <div
         className="relative aspect-[20/19] overflow-hidden rounded-xl bg-soft"
-        onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
+        onTouchStart={(e) => {
+          setEngaged(true);
+          setTouchX(e.touches[0].clientX);
+        }}
         onTouchEnd={(e) => {
           // Swipe between photos on touch screens.
           if (touchX === null) return;
@@ -55,19 +63,25 @@ export default function ListingCard({ listing, checkIn, checkOut, query = "", on
           className="flex h-full transition-transform duration-300 ease-out"
           style={{ transform: `translateX(-${index * 100}%)` }}
         >
-          {images.map((src, i) => (
-            <SafeImage
-              key={i}
-              src={src}
-              alt={`${listing.title} photo ${i + 1}`}
-              className="h-full w-full shrink-0"
-              eager={eager && i === 0}
-            />
-          ))}
+          {images.map((src, i) => {
+            const shouldLoad = i === index || (engaged && Math.abs(i - index) <= 1);
+            return shouldLoad ? (
+              <SafeImage
+                key={i}
+                src={src}
+                alt={`${listing.title} photo ${i + 1}`}
+                className="h-full w-full shrink-0"
+                eager={eager && i === 0}
+                width={640}
+              />
+            ) : (
+              <div key={i} className="h-full w-full shrink-0 bg-soft-2" aria-hidden />
+            );
+          })}
         </div>
 
         {listing.is_guest_favourite && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[13px] font-bold shadow-sm">
+          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[13px] font-bold text-[#222222] shadow-sm dark:bg-[#1a1a1f]/90 dark:text-[#f4f4f5]">
             Guest favourite
           </span>
         )}
@@ -132,7 +146,7 @@ function CarouselArrow({ side, onClick }: { side: "left" | "right"; onClick: (e:
       type="button"
       onClick={onClick}
       aria-label={side === "left" ? "Previous photo" : "Next photo"}
-      className={`absolute top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 opacity-0 shadow transition hover:scale-105 hover:bg-white group-hover:opacity-100 md:flex ${
+      className={`absolute top-1/2 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#222222] opacity-0 shadow transition hover:scale-105 hover:bg-white group-hover:opacity-100 md:flex dark:bg-[#1a1a1f]/90 dark:text-[#f4f4f5] dark:hover:bg-[#1a1a1f] ${
         side === "left" ? "left-3" : "right-3"
       }`}
     >

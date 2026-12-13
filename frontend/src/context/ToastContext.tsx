@@ -56,7 +56,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="pointer-events-auto flex w-full max-w-sm animate-toast-in items-center gap-3 rounded-xl bg-white p-3 pr-2 shadow-panel ring-1 ring-black/5"
+            className="pointer-events-auto flex w-full max-w-sm animate-toast-in items-center gap-3 rounded-xl bg-elevated p-3 pr-2 shadow-panel ring-1 ring-black/5 dark:ring-white/10"
             role="status"
           >
             {toast.image ? (
@@ -86,7 +86,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastIcon({ kind }: { kind: ToastKind }) {
-  if (kind === "success") return <CircleCheck className="shrink-0 text-emerald-600" size={22} />;
+  if (kind === "success") return <CircleCheck className="shrink-0 text-emerald-600 dark:text-emerald-400" size={22} />;
   if (kind === "error") return <TriangleAlert className="shrink-0 text-brand" size={22} />;
   return <Info className="shrink-0 text-ink" size={22} />;
 }

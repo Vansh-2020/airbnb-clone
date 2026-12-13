@@ -74,7 +74,7 @@ export default function FiltersModal({ open, onClose, value, baseParams, ameniti
             Clear all
           </button>
           <button
-            className="rounded-lg bg-ink px-6 py-3.5 font-bold text-white hover:bg-black disabled:opacity-40"
+            className="rounded-lg bg-ink px-6 py-3.5 font-bold text-on-ink hover:bg-black disabled:opacity-40 dark:hover:bg-[#e4e4e7]"
             onClick={() => onApply(draft)}
             disabled={count === 0}
           >
@@ -132,7 +132,7 @@ export default function FiltersModal({ open, onClose, value, baseParams, ameniti
                   key={n}
                   onClick={() => set({ [key]: n } as Partial<Filters>)}
                   className={`h-10 min-w-16 shrink-0 rounded-full border px-5 text-sm font-semibold transition ${
-                    draft[key] === n ? "border-ink bg-ink text-white" : "border-line hover:border-ink"
+                    draft[key] === n ? "border-ink bg-ink text-on-ink" : "border-line hover:border-ink"
                   }`}
                 >
                   {n === 0 ? "Any" : n === 8 ? "8+" : n}
@@ -208,14 +208,14 @@ export default function FiltersModal({ open, onClose, value, baseParams, ameniti
             role="switch"
             aria-checked={draft.superhost}
             onClick={() => set({ superhost: !draft.superhost })}
-            className={`relative h-8 w-12 shrink-0 rounded-full transition ${draft.superhost ? "bg-ink" : "bg-[#b0b0b0]"}`}
+            className={`relative h-8 w-12 shrink-0 rounded-full transition ${draft.superhost ? "bg-ink" : "bg-line-strong"}`}
           >
             <span
-              className={`absolute top-1 flex h-6 w-6 items-center justify-center rounded-full bg-white transition-all ${
+              className={`absolute top-1 flex h-6 w-6 items-center justify-center rounded-full bg-surface transition-all ${
                 draft.superhost ? "left-5" : "left-1"
               }`}
             >
-              {draft.superhost && <Check size={12} strokeWidth={4} />}
+              {draft.superhost && <Check size={12} strokeWidth={4} className="text-ink" />}
             </span>
           </button>
         </label>
@@ -283,7 +283,7 @@ function PriceBox({ label, value, onCommit, suffix = "" }: { label: string; valu
     setText(String(value));
   }
   return (
-    <label className="flex-1 rounded-full border border-[#b0b0b0] px-5 py-2 text-center">
+    <label className="flex-1 rounded-full border border-line-strong px-5 py-2 text-center">
       <span className="block text-xs text-muted">{label}</span>
       <span className="flex items-center justify-center">
         <span className="font-semibold">₹</span>

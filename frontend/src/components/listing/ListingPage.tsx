@@ -113,7 +113,7 @@ export default function ListingPage() {
       <div className="mx-auto max-w-xl px-6 py-24 text-center">
         <h1 className="text-3xl font-extrabold">This listing isn&apos;t available</h1>
         <p className="mt-3 text-muted">It may have been removed by the host.</p>
-        <Link href="/" className="mt-8 inline-block rounded-lg bg-ink px-6 py-3 font-bold text-white">Explore other stays</Link>
+        <Link href="/" className="mt-8 inline-block rounded-lg bg-ink px-6 py-3 font-bold text-on-ink">Explore other stays</Link>
       </div>
     );
   }
@@ -150,14 +150,14 @@ export default function ListingPage() {
           title={listing.title}
           overlay={
             <div className="absolute inset-x-4 top-4 flex justify-between">
-              <button onClick={() => router.back()} className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow" aria-label="Back">
+              <button onClick={() => router.back()} className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#222222] shadow dark:bg-[#1a1a1f]/90 dark:text-[#f4f4f5]" aria-label="Back">
                 <ChevronLeft size={18} />
               </button>
               <div className="flex gap-3">
-                <button onClick={share} className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow" aria-label="Share">
+                <button onClick={share} className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#222222] shadow dark:bg-[#1a1a1f]/90 dark:text-[#f4f4f5]" aria-label="Share">
                   <Share size={16} />
                 </button>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#222222] shadow dark:bg-[#1a1a1f]/90 dark:text-[#f4f4f5]">
                   <SaveButton listing={listing} compact />
                 </span>
               </div>
@@ -166,12 +166,12 @@ export default function ListingPage() {
         />
 
         {!listing.is_active && (
-          <div className="mx-6 mt-6 rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-900 md:mx-0">
+          <div className="mx-4 mt-6 rounded-xl bg-amber-50 p-4 text-sm font-semibold text-amber-900 dark:border dark:border-amber-800/50 dark:bg-amber-950/60 dark:text-amber-200 md:mx-0">
             This listing is paused and hidden from search. Only you can see it.
           </div>
         )}
 
-        <div className="grid gap-16 px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)] md:px-0 lg:gap-24 lg:grid-cols-[minmax(0,1fr)_372px]">
+        <div className="grid gap-16 px-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)] md:px-0 lg:gap-24 lg:grid-cols-[minmax(0,1fr)_372px]">
           <div>
             <div className="pt-6 md:pt-8">
               <h1 className="mb-3 text-[26px] font-extrabold leading-tight md:hidden">{listing.title}</h1>
@@ -183,14 +183,14 @@ export default function ListingPage() {
                 {plural(Number(listing.bathrooms), "bath")}
               </p>
               {listing.is_guest_favourite ? (
-                <div className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-line px-6 py-4">
+                <div className="mt-6 flex items-center justify-between gap-2 rounded-xl border border-line px-4 py-4 sm:gap-4 sm:px-6">
                   <span className="text-center text-sm font-extrabold leading-tight">🏆 Guest<br />favourite</span>
                   <span className="hidden flex-1 text-sm font-semibold sm:block">One of the most loved homes on Wanderstay, according to guests</span>
-                  <span className="border-l border-line pl-4 text-center">
+                  <span className="border-l border-line pl-3 text-center sm:pl-4">
                     <span className="block text-lg font-extrabold">{rating(listing.avg_rating)}</span>
                     <span className="flex">{Array.from({ length: 5 }, (_, i) => <Star key={i} size={8} className="fill-ink" />)}</span>
                   </span>
-                  <a href="#reviews" className="border-l border-line pl-4 text-center">
+                  <a href="#reviews" className="border-l border-line pl-3 text-center sm:pl-4">
                     <span className="block text-lg font-extrabold">{listing.review_count}</span>
                     <span className="text-xs underline">Reviews</span>
                   </a>
@@ -212,7 +212,7 @@ export default function ListingPage() {
               <div className="relative">
                 <Avatar name={listing.host.name} src={listing.host.avatar_url} size={40} />
                 {listing.host.is_superhost && (
-                  <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-white ring-2 ring-white">
+                  <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-white ring-2 ring-surface">
                     <Award size={11} />
                   </span>
                 )}
@@ -271,7 +271,7 @@ export default function ListingPage() {
           </aside>
         </div>
 
-        <div className="px-6 md:px-0">
+        <div className="px-4 sm:px-6 md:px-0">
           <Divider />
           <div id="reviews" className="scroll-mt-8">
             <Reviews listing={listing} reviews={reviews} />
@@ -297,18 +297,18 @@ export default function ListingPage() {
       </div>
 
       {/* Mobile reserve bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between border-t border-line bg-white px-6 py-4 md:hidden">
-        <div>
-          <p>
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-4 md:hidden">
+        <div className="min-w-0">
+          <p className="truncate">
             <span className="font-extrabold">{money(Number(listing.price_per_night) * Math.max(1, nights))}</span>{" "}
             {nights ? `for ${plural(nights, "night")}` : "night"}
           </p>
-          <p className="text-sm font-semibold underline">
+          <p className="truncate text-sm font-semibold underline">
             {checkIn && checkOut ? `${shortDate(checkIn)} – ${shortDate(checkOut)}` : "Add dates"}
           </p>
         </div>
         {isOwner ? (
-          <Link href={`/host/listings/${listing.id}/edit`} className="rounded-lg bg-ink px-6 py-3 font-bold text-white">Edit</Link>
+          <Link href={`/host/listings/${listing.id}/edit`} className="shrink-0 rounded-lg bg-ink px-6 py-3 font-bold text-on-ink">Edit</Link>
         ) : (
           <Button
             variant="primary"
@@ -320,7 +320,7 @@ export default function ListingPage() {
               }
               reserve();
             }}
-            className="px-8!"
+            className="shrink-0 px-5! sm:px-8!"
           >
             {checkIn && checkOut ? "Reserve" : "Check availability"}
           </Button>

@@ -1,10 +1,11 @@
 "use client";
 
-import { BadgeCheck, CreditCard, Lock, MessageSquare, ShieldCheck, UserRound } from "lucide-react";
+import { BadgeCheck, CreditCard, Lock, MessageSquare, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { Avatar, Button, Spinner } from "@/components/ui/primitives";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
 
 const SOON = [
@@ -16,7 +17,9 @@ const SOON = [
 
 export default function AccountPage() {
   const { user, ready, openLogin } = useAuth();
+  const { theme, mounted, toggleTheme } = useTheme();
   const toast = useToast();
+  const isDark = mounted && theme === "dark";
 
   if (!ready) return <div className="flex min-h-[50vh] items-center justify-center"><Spinner /></div>;
   if (!user) {
@@ -29,12 +32,22 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1080px] px-6 py-10 md:py-14">
-      <h1 className="text-[32px] font-extrabold">Account</h1>
-      <p className="mt-1 text-lg"><b>{user.first_name} {user.last_name}</b>, {user.email}</p>
+    <div className="mx-auto max-w-[1080px] px-4 py-10 sm:px-6 md:py-14">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-[32px] font-extrabold">Account</h1>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="inline-flex items-center gap-2 rounded-full border border-line bg-elevated px-4 py-2 text-sm font-semibold transition hover:border-ink"
+        >
+          {isDark ? <Sun size={16} /> : <Moon size={16} />}
+          {isDark ? "Light mode" : "Dark mode"}
+        </button>
+      </div>
+      <p className="mt-1 break-words text-lg"><b>{user.first_name} {user.last_name}</b>, {user.email}</p>
 
       <div className="mt-10 grid gap-10 md:grid-cols-[320px_1fr]">
-        <div className="flex flex-col items-center rounded-3xl p-8 text-center shadow-[0_6px_20px_rgba(0,0,0,0.15)]">
+        <div className="flex flex-col items-center rounded-3xl bg-elevated p-6 text-center shadow-[0_6px_20px_rgba(0,0,0,0.15)] dark:shadow-card md:p-8">
           <Avatar name={user.name} src={user.avatar_url} size={104} />
           <p className="mt-3 text-[28px] font-extrabold">{user.name}</p>
           <p className="text-sm font-semibold text-muted">{user.is_host ? (user.is_superhost ? "Superhost" : "Host") : "Guest"}</p>
@@ -62,7 +75,7 @@ export default function AccountPage() {
           <button
             key={s.title}
             onClick={() => toast.show(`${s.title} is coming soon.`)}
-            className="flex flex-col items-start gap-6 rounded-2xl p-6 text-left shadow-[0_2px_12px_rgba(0,0,0,0.1)] transition hover:shadow-card"
+            className="flex flex-col items-start gap-6 rounded-2xl bg-elevated p-6 text-left shadow-[0_2px_12px_rgba(0,0,0,0.1)] transition hover:shadow-card dark:shadow-float"
           >
             <s.icon size={30} strokeWidth={1.5} />
             <span>

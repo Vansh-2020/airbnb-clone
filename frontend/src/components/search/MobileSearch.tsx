@@ -56,7 +56,7 @@ export default function MobileSearch({ onClose }: { onClose: () => void }) {
   return createPortal(
     <div className="fixed inset-0 z-[90] flex animate-fade-in flex-col bg-soft">
       <div className="flex items-center px-6 pt-4">
-        <button onClick={onClose} className="rounded-full border border-line bg-white p-2" aria-label="Close search">
+        <button onClick={onClose} className="rounded-full border border-line bg-elevated p-2" aria-label="Close search">
           <X size={16} />
         </button>
         <span className="flex-1 text-center font-bold">Homes</span>
@@ -66,7 +66,7 @@ export default function MobileSearch({ onClose }: { onClose: () => void }) {
       <div className="flex-1 space-y-3 overflow-y-auto p-3 pt-5">
         <Card active={step === "where"} label="Where" value={isNearby(draft) ? "Nearby" : draft.location || "I'm flexible"} onOpen={() => setStep("where")}>
           <h2 className="mb-4 text-2xl font-extrabold">Where to?</h2>
-          <div className="flex items-center gap-3 rounded-xl border border-[#b0b0b0] px-4 py-3.5">
+          <div className="flex items-center gap-3 rounded-xl border border-line-strong px-4 py-3.5">
             <Search size={16} strokeWidth={3} />
             <input
               autoFocus
@@ -107,7 +107,7 @@ export default function MobileSearch({ onClose }: { onClose: () => void }) {
             <button className="font-bold underline" onClick={() => setDraft({ ...draft, checkIn: null, checkOut: null })}>
               Reset
             </button>
-            <button className="rounded-lg bg-ink px-6 py-3 font-bold text-white" onClick={() => setStep("who")}>
+            <button className="rounded-lg bg-ink px-6 py-3 font-bold text-on-ink" onClick={() => setStep("who")}>
               Next
             </button>
           </div>
@@ -119,7 +119,7 @@ export default function MobileSearch({ onClose }: { onClose: () => void }) {
         </Card>
       </div>
 
-      <div className="flex items-center justify-between border-t border-line bg-white px-6 py-4">
+      <div className="flex items-center justify-between border-t border-line bg-elevated px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <button className="font-bold underline" onClick={() => setDraft(EMPTY_SEARCH)}>
           Clear all
         </button>
@@ -137,11 +137,11 @@ function Card({ active, label, value, onOpen, children }: {
 }) {
   if (!active) {
     return (
-      <button onClick={onOpen} className="flex w-full items-center justify-between rounded-2xl bg-white px-5 py-5 text-sm shadow-float">
+      <button onClick={onOpen} className="flex w-full items-center justify-between rounded-2xl bg-elevated px-5 py-5 text-sm shadow-float">
         <span className="text-muted">{label}</span>
         <span className="font-semibold">{value}</span>
       </button>
     );
   }
-  return <div className="rounded-3xl bg-white p-6 shadow-card">{children}</div>;
+  return <div className="rounded-3xl bg-elevated p-4 shadow-card md:p-6">{children}</div>;
 }

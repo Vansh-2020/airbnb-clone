@@ -76,7 +76,7 @@ export default function BookingCard({ listing, checkIn, checkOut, guests, blocke
 
   return (
     <div ref={ref} className="relative">
-      <div className="rounded-xl border border-line p-6 shadow-card">
+      <div className="rounded-xl border border-line bg-elevated p-6 shadow-card">
         <div className="mb-6 flex items-baseline gap-1">
           {quote && quote.available ? (
             <>
@@ -91,13 +91,13 @@ export default function BookingCard({ listing, checkIn, checkOut, guests, blocke
           )}
         </div>
 
-        <div className="rounded-lg border border-[#b0b0b0]">
+        <div className="rounded-lg border border-line-strong">
           <button
             type="button"
             onClick={() => setPanel(panel === "dates" ? null : "dates")}
             className="grid w-full grid-cols-2 text-left"
           >
-            <span className="border-r border-[#b0b0b0] px-3 py-2.5">
+            <span className="border-r border-line-strong px-3 py-2.5">
               <span className="block text-[10px] font-extrabold uppercase">Check-in</span>
               <span className={`block text-sm ${checkIn ? "" : "text-muted"}`}>{checkIn ? shortDate(checkIn) : "Add date"}</span>
             </span>
@@ -109,7 +109,7 @@ export default function BookingCard({ listing, checkIn, checkOut, guests, blocke
           <button
             type="button"
             onClick={() => setPanel(panel === "guests" ? null : "guests")}
-            className="flex w-full items-center justify-between border-t border-[#b0b0b0] px-3 py-2.5 text-left"
+            className="flex w-full items-center justify-between border-t border-line-strong px-3 py-2.5 text-left"
           >
             <span>
               <span className="block text-[10px] font-extrabold uppercase">Guests</span>
@@ -126,7 +126,7 @@ export default function BookingCard({ listing, checkIn, checkOut, guests, blocke
         {isOwner ? (
           <Link
             href={`/host/listings/${listing.id}/edit`}
-            className="mt-4 flex w-full items-center justify-center rounded-lg bg-ink py-3.5 font-bold text-white hover:bg-black"
+            className="mt-4 flex w-full items-center justify-center rounded-lg bg-ink py-3.5 font-bold text-on-ink hover:bg-black dark:hover:bg-[#e4e4e7]"
           >
             Edit your listing
           </Link>
@@ -161,7 +161,7 @@ export default function BookingCard({ listing, checkIn, checkOut, guests, blocke
       </p>
 
       {panel === "dates" && (
-        <div className="absolute right-0 top-24 z-30 w-max animate-fade-in rounded-2xl bg-white p-8 shadow-panel">
+        <div className="absolute right-0 top-24 z-30 w-max animate-fade-in rounded-2xl bg-elevated p-8 shadow-panel">
           <div className="mb-6 flex items-start justify-between gap-6">
             <div>
               <h3 className="text-[22px] font-extrabold">
@@ -182,13 +182,13 @@ export default function BookingCard({ listing, checkIn, checkOut, guests, blocke
           />
           <div className="mt-6 flex items-center justify-end gap-4">
             <button className="text-sm font-bold underline" onClick={() => onDates(null, null)}>Clear dates</button>
-            <button className="rounded-lg bg-ink px-5 py-2.5 text-sm font-bold text-white" onClick={() => setPanel(null)}>Close</button>
+            <button className="rounded-lg bg-ink px-5 py-2.5 text-sm font-bold text-on-ink" onClick={() => setPanel(null)}>Close</button>
           </div>
         </div>
       )}
 
       {panel === "guests" && (
-        <div className="absolute inset-x-6 top-[170px] z-30 animate-fade-in rounded-xl bg-white px-4 py-2 shadow-panel">
+        <div className="absolute inset-x-6 top-[170px] z-30 animate-fade-in rounded-xl bg-elevated px-4 py-2 shadow-panel">
           <GuestPicker value={guests} onChange={onGuests} maxGuests={listing.max_guests} />
           <p className="pb-3 text-sm text-muted">
             This place has a maximum of {plural(listing.max_guests, "guest")}, not including infants.
@@ -205,7 +205,7 @@ export default function BookingCard({ listing, checkIn, checkOut, guests, blocke
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between">
-      <span className="underline decoration-[#b0b0b0]">{label}</span>
+      <span className="underline decoration-line-strong">{label}</span>
       <span>{value}</span>
     </div>
   );

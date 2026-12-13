@@ -83,10 +83,10 @@ export default function Trips() {
       <h1 className="mb-8 text-[32px] font-extrabold">Trips</h1>
 
       {confirmed && (
-        <div className="mb-10 flex flex-col gap-6 rounded-2xl border border-line p-6 shadow-card md:flex-row md:items-center">
+        <div className="mb-10 flex flex-col gap-6 rounded-2xl border border-line bg-elevated p-4 shadow-card sm:p-6 md:flex-row md:items-center">
           <SafeImage src={confirmed.listing.image} alt={confirmed.listing.title} className="h-32 w-full rounded-xl md:w-48" />
           <div className="flex-1">
-            <p className="flex items-center gap-2 font-bold text-emerald-700"><CircleCheck size={18} /> Reservation confirmed</p>
+            <p className="flex items-center gap-2 font-bold text-emerald-700 dark:text-emerald-400"><CircleCheck size={18} /> Reservation confirmed</p>
             <h2 className="mt-1 text-[22px] font-extrabold">You&apos;re going to {confirmed.listing.city}!</h2>
             <p className="text-muted">
               {formatRange(confirmed.check_in, confirmed.check_out, true)} · {plural(confirmed.guests, "guest")} · Paid{" "}
@@ -100,7 +100,7 @@ export default function Trips() {
         </div>
       )}
 
-      <div className="mb-8 flex gap-2 border-b border-line">
+      <div className="no-scrollbar mb-8 flex gap-2 overflow-x-auto border-b border-line">
         {TABS.map((t) => {
           const n = (bookings ?? []).filter((b) => inTab(t.key, b.timeline)).length;
           return (
@@ -132,7 +132,7 @@ export default function Trips() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {sorted.map((b) => (
-            <article key={b.id} className={`overflow-hidden rounded-2xl border border-line ${b.id === confirmedId ? "ring-2 ring-ink" : ""}`}>
+            <article key={b.id} className={`overflow-hidden rounded-2xl border border-line bg-elevated ${b.id === confirmedId ? "ring-2 ring-ink" : ""}`}>
               <Link href={`/rooms/${b.listing.id}`} className="block">
                 <SafeImage src={b.listing.image} alt={b.listing.title} className="aspect-[16/10] w-full" />
               </Link>
@@ -161,7 +161,7 @@ export default function Trips() {
                     </button>
                   )}
                   {b.can_review && (
-                    <button onClick={() => setReviewing(b)} className="flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white">
+                    <button onClick={() => setReviewing(b)} className="flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-on-ink">
                       <Star size={14} /> Write a review
                     </button>
                   )}
@@ -210,17 +210,17 @@ export default function Trips() {
 
 function StatusPill({ timeline }: { timeline: Timeline }) {
   const styles: Record<Timeline, string> = {
-    upcoming: "bg-emerald-50 text-emerald-800",
-    current: "bg-brand/10 text-brand-dark",
+    upcoming: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
+    current: "bg-brand/10 text-brand-dark dark:bg-brand/20 dark:text-rose-300",
     past: "bg-soft text-muted",
-    cancelled: "bg-red-50 text-red-700",
+    cancelled: "bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300",
   };
   const label = { upcoming: "Confirmed", current: "Happening now", past: "Completed", cancelled: "Cancelled" }[timeline];
   return <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${styles[timeline]}`}>{label}</span>;
 }
 
 function Page({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-[1280px] px-6 py-10 md:py-14 xl:px-10">{children}</div>;
+  return <div className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 md:py-14 xl:px-10">{children}</div>;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {

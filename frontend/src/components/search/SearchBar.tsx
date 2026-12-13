@@ -78,14 +78,14 @@ export default function SearchBar({ initialPanel = null, onDone }: { initialPane
 
   const segment = (key: Exclude<Panel, null>) =>
     `relative flex h-full cursor-pointer flex-col justify-center rounded-full px-8 text-left transition ${
-      panel === key ? "bg-white shadow-card" : panel ? "hover:bg-soft-2" : "hover:bg-soft"
+      panel === key ? "bg-elevated shadow-card" : panel ? "hover:bg-soft-2" : "hover:bg-soft"
     }`;
 
   return (
     <div ref={rootRef} className="relative mx-auto w-full max-w-[850px]">
       <div
         className={`grid h-[66px] grid-cols-[1.3fr_1fr_1fr_1.3fr] items-center rounded-full border border-line shadow-float transition ${
-          panel ? "bg-soft-2" : "bg-white"
+          panel ? "bg-soft-2" : "bg-elevated"
         }`}
       >
         <label className={segment("where")} onClick={() => setPanel("where")}>
@@ -146,7 +146,7 @@ export default function SearchBar({ initialPanel = null, onDone }: { initialPane
       </div>
 
       {panel === "where" && (
-        <div className="absolute left-0 top-[78px] z-50 w-[425px] animate-fade-in rounded-[32px] bg-white py-6 shadow-panel">
+        <div className="absolute left-0 top-[78px] z-50 w-[425px] animate-fade-in rounded-[32px] bg-elevated py-6 shadow-panel">
           <p className="px-8 pb-2 text-xs font-semibold text-ink">Suggested destinations</p>
           {SUGGESTED_DESTINATIONS.filter((d) =>
             !draft.location || d.name.toLowerCase().includes(draft.location.toLowerCase()),
@@ -169,7 +169,7 @@ export default function SearchBar({ initialPanel = null, onDone }: { initialPane
       )}
 
       {(panel === "checkin" || panel === "checkout") && (
-        <div className="absolute left-1/2 top-[78px] z-50 -translate-x-1/2 animate-fade-in rounded-[32px] bg-white px-8 pb-6 pt-8 shadow-panel">
+        <div className="absolute left-1/2 top-[78px] z-50 -translate-x-1/2 animate-fade-in rounded-[32px] bg-elevated px-8 pb-6 pt-8 shadow-panel">
           <DateRangeCalendar
             checkIn={draft.checkIn}
             checkOut={draft.checkOut}
@@ -192,7 +192,7 @@ export default function SearchBar({ initialPanel = null, onDone }: { initialPane
       )}
 
       {panel === "who" && (
-        <div className="absolute right-0 top-[78px] z-50 w-[425px] animate-fade-in rounded-[32px] bg-white px-8 py-4 shadow-panel">
+        <div className="absolute right-0 top-[78px] z-50 w-[425px] animate-fade-in rounded-[32px] bg-elevated px-8 py-4 shadow-panel">
           <GuestPicker value={draft} onChange={(g) => setDraft({ ...draft, ...g })} />
         </div>
       )}

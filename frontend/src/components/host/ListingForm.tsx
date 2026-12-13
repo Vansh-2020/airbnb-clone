@@ -131,7 +131,7 @@ export default function ListingForm({ existing }: { existing?: ListingDetail }) 
 
   return (
     <div className="flex min-h-[calc(100vh-81px)] flex-col">
-      <div className="mx-auto w-full max-w-[1120px] flex-1 px-6 pb-40 pt-8 md:px-10">
+      <div className="mx-auto w-full max-w-[1120px] flex-1 px-4 pb-40 pt-8 sm:px-6 md:px-10">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold text-muted">
             {isEdit ? `Editing · ${existing!.title}` : "Create a new listing"} · Step {step + 1} of {STEPS.length}
@@ -142,7 +142,7 @@ export default function ListingForm({ existing }: { existing?: ListingDetail }) 
                 <button
                   key={s.key}
                   onClick={() => setStep(i)}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold capitalize ${i === step ? "bg-ink text-white" : "bg-soft hover:bg-soft-2"}`}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold capitalize ${i === step ? "bg-ink text-on-ink" : "bg-soft hover:bg-soft-2"}`}
                 >
                   {s.key}
                 </button>
@@ -193,10 +193,10 @@ export default function ListingForm({ existing }: { existing?: ListingDetail }) 
           {STEPS[step].key === "location" && (
             <div className="space-y-4">
               <p className="-mt-4 text-muted">Your address is only shared with guests after they&apos;ve made a reservation.</p>
-              <div className="overflow-hidden rounded-xl border border-[#b0b0b0]">
+              <div className="overflow-hidden rounded-xl border border-line-strong">
                 <Field label="Street address" value={data.address} onChange={(v) => set("address", v)} />
-                <div className="grid grid-cols-2">
-                  <Field label="City" value={data.city} onChange={(v) => set("city", v)} error={errors.city} className="border-r" />
+                <div className="grid grid-cols-1 sm:grid-cols-2">
+                  <Field label="City" value={data.city} onChange={(v) => set("city", v)} error={errors.city} className="sm:border-r" />
                   <Field label="State / region" value={data.state} onChange={(v) => set("state", v)} />
                 </div>
                 <Field label="Country" value={data.country} onChange={(v) => set("country", v)} error={errors.country} />
@@ -273,7 +273,7 @@ export default function ListingForm({ existing }: { existing?: ListingDetail }) 
                   rows={2}
                   onChange={(e) => set("title", e.target.value)}
                   placeholder="Sea-view villa with private pool"
-                  className={`w-full rounded-xl border p-5 text-xl font-semibold outline-none focus:ring-2 focus:ring-ink ${errors.title ? "border-brand" : "border-[#b0b0b0]"}`}
+                  className={`w-full rounded-xl border bg-transparent p-5 text-xl font-semibold outline-none focus:ring-2 focus:ring-ink ${errors.title ? "border-brand" : "border-line-strong"}`}
                 />
                 <div className="flex justify-between text-sm text-muted">
                   <FieldError msg={errors.title} />
@@ -287,7 +287,7 @@ export default function ListingForm({ existing }: { existing?: ListingDetail }) 
                   rows={8}
                   onChange={(e) => set("description", e.target.value)}
                   placeholder="Share what makes your place special."
-                  className={`w-full rounded-xl border p-5 outline-none focus:ring-2 focus:ring-ink ${errors.description ? "border-brand" : "border-[#b0b0b0]"}`}
+                  className={`w-full rounded-xl border bg-transparent p-5 outline-none focus:ring-2 focus:ring-ink ${errors.description ? "border-brand" : "border-line-strong"}`}
                 />
                 <FieldError msg={errors.description} />
               </div>
@@ -298,7 +298,7 @@ export default function ListingForm({ existing }: { existing?: ListingDetail }) 
                     <button
                       key={c.slug}
                       onClick={() => set("category_slug", data.category_slug === c.slug ? null : c.slug)}
-                      className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${data.category_slug === c.slug ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}
+                      className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${data.category_slug === c.slug ? "border-ink bg-ink text-on-ink" : "border-line hover:border-ink"}`}
                     >
                       <DynamicIcon name={c.icon} size={16} /> {c.name}
                     </button>
@@ -311,7 +311,7 @@ export default function ListingForm({ existing }: { existing?: ListingDetail }) 
           {STEPS[step].key === "price" && (
             <div>
               <p className="-mt-4 mb-10 text-muted">You can change it anytime.</p>
-              <div className="flex items-center justify-center text-[64px] font-extrabold md:text-[96px]">
+              <div className="flex items-center justify-center text-[48px] font-extrabold sm:text-[64px] md:text-[96px]">
                 <span>₹</span>
                 <input
                   value={data.price_per_night}
@@ -331,7 +331,7 @@ export default function ListingForm({ existing }: { existing?: ListingDetail }) 
                   <span>{money(Math.round((Number(data.price_per_night) || 0) * 1.14))}</span>
                 </div>
               </div>
-              <label className="mx-auto mt-8 flex max-w-sm items-center justify-between rounded-xl border border-[#b0b0b0] px-5 py-4">
+              <label className="mx-auto mt-8 flex max-w-sm items-center justify-between rounded-xl border border-line-strong px-5 py-4">
                 <span>
                   <span className="block font-semibold">Cleaning fee</span>
                   <span className="block text-sm text-muted">Charged once per stay</span>
@@ -353,7 +353,7 @@ export default function ListingForm({ existing }: { existing?: ListingDetail }) 
           {STEPS[step].key === "review" && (
             <div>
               <p className="-mt-4 mb-8 text-muted">Here&apos;s what we&apos;ll show to guests. Make sure everything looks good.</p>
-              <div className="rounded-2xl p-5 shadow-[0_6px_20px_rgba(0,0,0,0.15)]">
+              <div className="rounded-2xl bg-elevated p-5 shadow-[0_6px_20px_rgba(0,0,0,0.15)] dark:shadow-card">
                 <SafeImage src={data.image_urls[0]} alt="Cover photo" className="aspect-square w-full rounded-xl" />
                 <div className="mt-4 flex justify-between">
                   <div>
@@ -382,25 +382,25 @@ export default function ListingForm({ existing }: { existing?: ListingDetail }) 
       </div>
 
       {/* Sticky footer with progress bar, like Airbnb's listing flow */}
-      <div className="fixed inset-x-0 bottom-16 z-30 bg-white md:bottom-0">
+      <div className="fixed inset-x-0 bottom-16 z-30 bg-surface md:bottom-0">
         <div className="h-1.5 bg-soft-2">
           <div className="h-full bg-ink transition-all duration-500" style={{ width: `${progress}%` }} />
         </div>
-        <div className="mx-auto flex max-w-[1120px] items-center justify-between px-6 py-4 md:px-10">
+        <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-2 px-4 py-4 md:px-10">
           <button
             onClick={() => (step === 0 ? router.push("/host") : setStep(step - 1))}
             className="rounded-lg px-2 py-2 font-bold underline hover:bg-soft"
           >
             {step === 0 ? "Exit" : "Back"}
           </button>
-          <div className="flex gap-3">
+          <div className="flex gap-2 md:gap-3">
             {isEdit && step < STEPS.length - 1 && (
-              <Button variant="outline" onClick={save} loading={saving}>Save changes</Button>
+              <Button variant="outline" onClick={save} loading={saving} className="px-4! py-2.5! text-sm! md:px-6! md:py-3.5! md:text-base!">Save changes</Button>
             )}
             {step < STEPS.length - 1 ? (
-              <Button onClick={next}>Next</Button>
+              <Button onClick={next} className="px-4! py-2.5! text-sm! md:px-6! md:py-3.5! md:text-base!">Next</Button>
             ) : (
-              <Button variant="primary" onClick={save} loading={saving}>
+              <Button variant="primary" onClick={save} loading={saving} className="px-4! py-2.5! text-sm! md:px-6! md:py-3.5! md:text-base!">
                 {isEdit ? "Save changes" : "Publish listing"}
               </Button>
             )}
@@ -415,7 +415,7 @@ function Field({ label, value, onChange, error, className = "" }: {
   label: string; value: string; onChange: (v: string) => void; error?: string; className?: string;
 }) {
   return (
-    <label className={`block border-b border-[#b0b0b0] px-4 py-2.5 last:border-b-0 ${error ? "bg-red-50" : ""} ${className}`}>
+    <label className={`block border-b border-line-strong px-4 py-2.5 last:border-b-0 ${error ? "bg-red-50 dark:bg-red-950/40" : ""} ${className}`}>
       <span className={`block text-xs ${error ? "text-brand-dark" : "text-muted"}`}>{label}</span>
       <input value={value} onChange={(e) => onChange(e.target.value)} className="w-full bg-transparent outline-none" />
     </label>
@@ -444,19 +444,56 @@ function PhotosStep({ urls, onChange, error }: { urls: string[]; onChange: (u: s
     setUrl("");
   };
 
+  const compressImage = async (file: File): Promise<File> => {
+    // Skip small files or GIFs (preserve animation); downscale large photos before upload.
+    if (file.size <= 350_000 || file.type === "image/gif" || !file.type.startsWith("image/")) {
+      return file;
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxDim = 1600;
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        bitmap.close();
+        return file;
+      }
+      ctx.drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+      const targetType = file.type === "image/png" ? "image/webp" : "image/jpeg";
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, targetType, 0.84));
+      if (!blob || blob.size >= file.size) return file;
+      const ext = targetType === "image/webp" ? ".webp" : ".jpg";
+      const stem = file.name.replace(/\.[^.]+$/, "");
+      return new File([blob], `${stem}${ext}`, { type: targetType });
+    } catch {
+      return file;
+    }
+  };
+
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
     setUploading(true);
-    const added: string[] = [];
-    for (const file of Array.from(files).slice(0, 10)) {
-      try {
-        const res = await api.uploadImage(file);
-        added.push(res.url);
-      } catch (e) {
-        toast.error(e instanceof Error ? `${file.name}: ${e.message}` : "Upload failed");
-      }
-    }
-    onChange([...urls, ...added]);
+    const batch = Array.from(files).slice(0, 10);
+    const settled = await Promise.all(
+      batch.map(async (file) => {
+        try {
+          const prepared = await compressImage(file);
+          const res = await api.uploadImage(prepared);
+          return res.url;
+        } catch (e) {
+          toast.error(e instanceof Error ? `${file.name}: ${e.message}` : "Upload failed");
+          return null;
+        }
+      }),
+    );
+    const added = settled.filter((u): u is string => Boolean(u));
+    if (added.length) onChange([...urls, ...added]);
     setUploading(false);
     if (fileRef.current) fileRef.current.value = "";
   };
@@ -471,7 +508,7 @@ function PhotosStep({ urls, onChange, error }: { urls: string[]; onChange: (u: s
     <div>
       <p className="-mt-4 mb-6 text-muted">Upload photos or paste image links. The first photo is your cover.</p>
       <div
-        className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#b0b0b0] bg-soft/50 px-6 py-10 text-center"
+        className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line-strong bg-soft/50 px-6 py-10 text-center"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
@@ -487,8 +524,8 @@ function PhotosStep({ urls, onChange, error }: { urls: string[]; onChange: (u: s
         <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => upload(e.target.files)} />
       </div>
 
-      <div className="mt-4 flex gap-2">
-        <div className="flex flex-1 items-center gap-2 rounded-lg border border-[#b0b0b0] px-3">
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-line-strong px-3">
           <Link2 size={16} className="text-muted" />
           <input
             value={url}
@@ -508,7 +545,7 @@ function PhotosStep({ urls, onChange, error }: { urls: string[]; onChange: (u: s
           {urls.map((u, i) => (
             <div key={u} className={`group relative overflow-hidden rounded-xl bg-soft ${i === 0 ? "col-span-2 aspect-[16/10]" : "aspect-square"}`}>
               <SafeImage src={u} alt={`Photo ${i + 1}`} className="h-full w-full" />
-              {i === 0 && <span className="absolute left-3 top-3 rounded-md bg-white px-2.5 py-1 text-xs font-bold shadow">Cover photo</span>}
+              {i === 0 && <span className="absolute left-3 top-3 rounded-md bg-white px-2.5 py-1 text-xs font-bold text-[#222222] shadow dark:bg-[#1a1a1f]/90 dark:text-[#f4f4f5]">Cover photo</span>}
               <div className="absolute right-2 top-2 flex gap-1">
                 {i > 0 && (
                   <PhotoAction onClick={() => move(i, -1)} label="Move earlier"><ArrowUp size={14} /></PhotoAction>
@@ -528,7 +565,7 @@ function PhotosStep({ urls, onChange, error }: { urls: string[]; onChange: (u: s
 
 function PhotoAction({ children, onClick, label }: { children: React.ReactNode; onClick: () => void; label: string }) {
   return (
-    <button onClick={onClick} aria-label={label} title={label} className="flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow hover:scale-105">
+    <button onClick={onClick} aria-label={label} title={label} className="flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#222222] shadow hover:scale-105 dark:bg-[#1a1a1f]/90 dark:text-[#f4f4f5]">
       {children}
     </button>
   );
