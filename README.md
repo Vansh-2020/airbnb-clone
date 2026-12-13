@@ -104,7 +104,7 @@ npm run dev
 
 Useful extras:
 - `python manage.py seed --reset` — wipe and re-create the demo data
-- `python manage.py test listings bookings` — 27 API tests (search filters, near-me distances, overlap rules, CRUD permissions, reviews, wishlist, media/cloud uploads, seed safety)
+- `python manage.py test` (inside `backend/`) — 29 API tests (health check, search filters, near-me distances, overlap rules, CRUD permissions, reviews, wishlist, media/cloud uploads, seed safety)
 - `python manage.py createsuperuser` then visit `http://localhost:8000/admin/` to browse all tables
 - Copy `backend/.env.example` to `backend/.env` if you want to upload photos to **Cloudinary** or **S3 / Cloudflare R2** locally (otherwise uploads save to `backend/media/`)
 - `npm run lint` / `npm run build` in `frontend/`
@@ -290,7 +290,7 @@ Send `X-User-Id: <id>` to act as a user. Lists are paginated as
 | `GET /host/reservations/?listing=` | host | Reservations on my listings |
 | `GET /wishlist/` · `POST /wishlist/` · `DELETE /wishlist/{listing_id}/` | user | Wishlist |
 | `POST /uploads/` | host | Multipart image upload → `{url}` |
-| `GET /health/` | – | Health check |
+| `GET /health/` | – | Health check (`SELECT 1` DB probe → `200` healthy / `503` disconnected) |
 
 ---
 
@@ -300,7 +300,7 @@ Both apps are defined in [`render.yaml`](render.yaml) for **Render**:
 
 1. Push this repo to GitHub.
 2. Render dashboard → **New → Blueprint** → choose the repo (or update your existing services). Render configures:
-   - `wanderstay-api` (Python, **Starter** plan, root `backend/`, start `bash start.sh`, 1 GB Persistent Disk `wanderstay-data` mounted at `/data`): sets `SQLITE_PATH=/data/db.sqlite3` and `MEDIA_ROOT=/data/media`, runs migrations, collects static files, seeds demo data on first boot only, and starts gunicorn. Check `https://<api>.onrender.com/api/health/`.
+   - `wanderstay-api` (Python, **Starter** plan, root `backend/`, start `bash start.sh`, 1 GB Persistent Disk `wanderstay-data` mounted at `/data`, `healthCheckPath: /api/health/`): sets `SQLITE_PATH=/data/db.sqlite3` and `MEDIA_ROOT=/data/media`, runs migrations, collects static files, seeds demo data on first boot only, and starts gunicorn. Check `https://<api>.onrender.com/api/health/` (`{"status": "healthy", "database": "connected", "service": "wanderstay-api"}`).
    - `wanderstay-web` (Node, root `frontend/`, `npm ci && npm run build`, `npm start`).
 3. When asked for `NEXT_PUBLIC_API_URL`, enter the API's public URL (e.g. `https://wanderstay-api.onrender.com`).
    If Render gave the API a different URL, update the variable on `wanderstay-web` and redeploy it.
@@ -340,7 +340,7 @@ Persistence & cloud media notes:
 
 ```
 backend/
-  config/            settings, urls, storage (Cloudinary), pagination, error format
+  config/            settings, urls, views (health check), storage (Cloudinary), pagination, error format, tests
   accounts/          User model, mocked auth, me/become-host
   listings/          models, selectors (search), serializers, views, permissions, tests
     management/commands/seed.py, seed_data.py
