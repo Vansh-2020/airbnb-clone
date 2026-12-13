@@ -8,8 +8,10 @@ Wanderstay is a website like Airbnb. Guests can find and book places to stay. Ho
 | **API** | https://wanderstay-api.onrender.com |
 | **Stack** | Next.js 16 (TypeScript, App Router, Tailwind CSS 4) · Django 6 + Django REST Framework · SQLite |
 
-> **Please note:** the app runs on Render's free plan. If it has been idle, the first load can take about a minute
-> while the server wakes up. New bookings, listings and uploaded photos are reset when the server restarts.
+> **Storage & hosting:** [`render.yaml`](render.yaml) configures `wanderstay-api` on Render's Starter plan with a
+> persistent disk mounted at `/data` (`SQLITE_PATH=/data/db.sqlite3`, `MEDIA_ROOT=/data/media`) so listings, bookings,
+> and uploaded photos survive restarts and redeploys. Optional Cloudinary or S3/R2 storage can also be enabled via
+> environment variables (see [`backend/.env.example`](backend/.env.example)).
 
 ## Try it in two minutes
 
@@ -57,10 +59,12 @@ For a walkthrough of how the main flows work in code, see [`docs/HOW_IT_WORKS.md
 
 **Extras**
 - **Near me:** shows the closest stays first
-- Places in every Indian state and union territory (123 listings in total)
-- Map with prices
+- Places in every Indian state and union territory (123 seeded listings)
+- Map with prices (supports dark mode)
 - Superhost and "Guest favourite" badges
-- Works on phones
+- **Dark mode:** automatic OS preference detection + manual toggle in header, menu, footer, and account page
+- **Mobile responsive:** bottom tab bar, step-by-step mobile search, and phone-friendly layouts without altering desktop
+- **Fast media & cloud uploads:** resized on-demand thumbnails, client-side parallel image compression, and optional Cloudinary or S3/R2 object storage
 
 **Coming soon:** real payments, messages and ID checks.
 
@@ -72,8 +76,9 @@ For a walkthrough of how the main flows work in code, see [`docs/HOW_IT_WORKS.md
 |---|---|---|
 | Frontend | **Next.js 16 + TypeScript**, Tailwind CSS 4, `date-fns`, `lucide-react`, `react-leaflet` | Required by the brief; Tailwind makes it quick to match Airbnb's spacing, radii and shadows |
 | Backend | **Django 6 + Django REST Framework** | Mature ORM + migrations, admin panel for free, DRF serializers/viewsets keep the API small and consistent |
-| Database | **SQLite** | Required by the brief; schema is portable to Postgres unchanged |
-| Hosting | Render (two web services from `render.yaml`) | One Blueprint deploys both apps from the repo |
+| Database | **SQLite** | Required by the brief; configured with WAL mode and `SQLITE_PATH` for persistent disk storage |
+| Media | **Local Persistent Disk / Cloudinary / S3-compatible** | Stores uploads in `MEDIA_ROOT` (`/data/media` on Render) or auto-switches to Cloudinary / S3 / R2 when configured |
+| Hosting | Render (two web services from `render.yaml`) | One Blueprint deploys `wanderstay-api` (Starter + `/data` disk) and `wanderstay-web` |
 
 ---
 
@@ -99,8 +104,9 @@ npm run dev
 
 Useful extras:
 - `python manage.py seed --reset` — wipe and re-create the demo data
-- `python manage.py test` — 23 API tests (search filters, near-me distances, overlap rules, CRUD permissions, reviews, wishlist)
+- `python manage.py test listings bookings` — 27 API tests (search filters, near-me distances, overlap rules, CRUD permissions, reviews, wishlist, media/cloud uploads, seed safety)
 - `python manage.py createsuperuser` then visit `http://localhost:8000/admin/` to browse all tables
+- Copy `backend/.env.example` to `backend/.env` if you want to upload photos to **Cloudinary** or **S3 / Cloudflare R2** locally (otherwise uploads save to `backend/media/`)
 - `npm run lint` / `npm run build` in `frontend/`
 
 ---
@@ -113,8 +119,8 @@ flowchart LR
   subgraph Render
     WEB["wanderstay-web<br/>Next.js app"]
     API["wanderstay-api<br/>Django + DRF<br/>accounts · listings · bookings"]
-    DB[("SQLite")]
-    MEDIA[["media/<br/>uploaded photos"]]
+    DB[("SQLite (WAL)<br/>/data/db.sqlite3")]
+    MEDIA[["Persistent Media / Cloud<br/>/data/media · Cloudinary · S3"]]
   end
   B -- "pages + JS" --> WEB
   B -- "fetch JSON · X-User-Id header" --> API
@@ -290,23 +296,22 @@ Send `X-User-Id: <id>` to act as a user. Lists are paginated as
 
 ## Deployment
 
-Both apps run on **Render** free web services, defined in [`render.yaml`](render.yaml).
+Both apps are defined in [`render.yaml`](render.yaml) for **Render**:
 
-1. Push this repo to GitHub (public).
-2. Render dashboard → **New → Blueprint** → choose the repo. Render creates:
-   - `wanderstay-api` (Python, root `backend/`, start `bash start.sh`): migrates, collects static files, seeds demo data
-     and starts gunicorn. Check `https://<api>.onrender.com/api/health/`.
+1. Push this repo to GitHub.
+2. Render dashboard → **New → Blueprint** → choose the repo (or update your existing services). Render configures:
+   - `wanderstay-api` (Python, **Starter** plan, root `backend/`, start `bash start.sh`, 1 GB Persistent Disk `wanderstay-data` mounted at `/data`): sets `SQLITE_PATH=/data/db.sqlite3` and `MEDIA_ROOT=/data/media`, runs migrations, collects static files, seeds demo data on first boot only, and starts gunicorn. Check `https://<api>.onrender.com/api/health/`.
    - `wanderstay-web` (Node, root `frontend/`, `npm ci && npm run build`, `npm start`).
 3. When asked for `NEXT_PUBLIC_API_URL`, enter the API's public URL (e.g. `https://wanderstay-api.onrender.com`).
    If Render gave the API a different URL, update the variable on `wanderstay-web` and redeploy it.
 4. CORS already allows any `https://*.onrender.com` and `https://*.vercel.app` origin, and `ALLOWED_HOSTS` includes
    `.onrender.com`, so no other settings are needed.
 
-Free-tier notes: services sleep after ~15 minutes idle (first request takes 30–60 s), and there is no persistent
-disk, so the SQLite database and uploaded photos reset when the API restarts; the demo data is re-seeded
-automatically. For persistence, use a paid instance with a disk mounted at `/data` and set
-`SQLITE_PATH=/data/db.sqlite3` and `MEDIA_ROOT=/data/media` (see `backend/.env.example`). The same `start.sh` also works on
-Railway (volume at `/data`), and the frontend can be deployed to Vercel with root directory `frontend`.
+Persistence & cloud media notes:
+- Render Persistent Disks require at least the **Starter** plan (not available on the Free tier) and restrict the service to a single instance.
+- `python manage.py seed` automatically skips seeding when listings or users already exist, preserving bookings, listings, and uploaded photos across restarts and redeploys.
+- To store uploaded photos in **Cloudinary** or **AWS S3 / Cloudflare R2** instead of `/data/media`, add the variables from [`backend/.env.example`](backend/.env.example) in your Render service's **Environment** settings.
+- The same `start.sh` also works on Railway (volume at `/data`), and the frontend can be deployed to Vercel with root directory `frontend`.
 
 ---
 
@@ -335,7 +340,7 @@ Railway (volume at `/data`), and the frontend can be deployed to Vercel with roo
 
 ```
 backend/
-  config/            settings, urls, pagination, error format
+  config/            settings, urls, storage (Cloudinary), pagination, error format
   accounts/          User model, mocked auth, me/become-host
   listings/          models, selectors (search), serializers, views, permissions, tests
     management/commands/seed.py, seed_data.py
@@ -344,8 +349,8 @@ backend/
 frontend/
   src/app/           routes: /, rooms/[id], book/[id], trips, wishlists, host, host/listings/…, account
   src/components/    explore · search · listing · booking · host · map · layout · ui
-  src/context/       AuthContext, ToastContext
+  src/context/       AuthContext, ThemeContext, ToastContext
   src/lib/           api client, types, formatting, URL search state, wishlist hook
 docs/HOW_IT_WORKS.md walkthrough of the main flows (for the evaluation interview)
-render.yaml          Render blueprint (API + web services)
+render.yaml          Render blueprint (API with /data disk + web service)
 ```
