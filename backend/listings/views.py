@@ -85,6 +85,13 @@ class ListingViewSet(viewsets.ModelViewSet):
             return [IsAuthenticated(), IsHost()]
         return super().get_permissions()
 
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        if not getattr(request.user, "is_authenticated", False):
+            response["Cache-Control"] = "public, max-age=60"
+            response["Vary"] = "X-User-Id"
+        return response
+
     def retrieve(self, request, *args, **kwargs):
         listing = self.get_object()
         reviews = Review.objects.filter(listing=listing).aggregate(

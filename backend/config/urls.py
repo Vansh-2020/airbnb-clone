@@ -24,7 +24,10 @@ def api_root(request):
 
 
 def media_serve(request, path):
-    return serve(request, path, document_root=settings.MEDIA_ROOT)
+    response = serve(request, path, document_root=settings.MEDIA_ROOT)
+    if response.status_code == 200:
+        response.setdefault("Cache-Control", "public, max-age=86400")
+    return response
 
 
 urlpatterns = [

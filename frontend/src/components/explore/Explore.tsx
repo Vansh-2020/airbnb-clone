@@ -17,7 +17,7 @@ import { countFilters, EMPTY_FILTERS, type Filters, readFilters, writeFilters } 
 import FiltersModal from "./FiltersModal";
 import ListingCard, { ListingCardSkeleton } from "./ListingCard";
 
-const PAGE_SIZE = 18;
+const PAGE_SIZE = 12;
 
 const SORT_OPTIONS = [
   { value: "", label: "Recommended" },

@@ -72,7 +72,7 @@ export default function ListingCard({ listing, checkIn, checkOut, query = "", on
                 alt={`${listing.title} photo ${i + 1}`}
                 className="h-full w-full shrink-0"
                 eager={eager && i === 0}
-                width={640}
+                width={480}
               />
             ) : (
               <div key={i} className="h-full w-full shrink-0 bg-soft-2" aria-hidden />

@@ -22,12 +22,21 @@ export const viewport: Viewport = {
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("wanderstay_theme");var d=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+const API_ORIGIN = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").origin;
+  } catch {
+    return "http://localhost:8000";
+  }
+})();
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <link rel="preconnect" href={API_ORIGIN} crossOrigin="" />
+        <link rel="dns-prefetch" href={API_ORIGIN} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="" />
